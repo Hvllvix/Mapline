@@ -223,5 +223,11 @@ __marimo__/
 Data/*.json
 Data/*.csv
 Data/Raw/arxiv.json
+<<<<<<< HEAD
 Data/Processed/*
 !Data/Processed/.gitkeep
+=======
+
+# Plan folder
+Plan/
+>>>>>>> ef94f47 (Implementing the full TF-IDF pipeline into the Pre-Processing notebook)
