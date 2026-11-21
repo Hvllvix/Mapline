@@ -218,5 +218,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Dataset
 Data/*.json
 Data/*.csv
+Data/Raw/arxiv.json
+
+# Plan folder
+Plan/

@@ -2,7 +2,9 @@ pandas
 numpy
 matplotlib
 scikit-learn
+scipy
 jupyter
 ipykernel
 joblib
+nltk
 tqdm
