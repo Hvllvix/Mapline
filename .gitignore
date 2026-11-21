@@ -223,6 +223,3 @@ __marimo__/
 Data/*.json
 Data/*.csv
 Data/Raw/arxiv.json
-
-# Plan folder
-Plan/
