@@ -1,7 +1,7 @@
 {
-    "raw": "C:\\Users\\wafae\\Desktop\\Mapline\\Data\\arxiv-metadata-oai-snapshot.json",
-    "processed": "../Data/Processed",
-    "maps": "../Data/Maps",
+    "raw": "../Mapline/Data/Raw/arxiv.json",
+    "processed": "../Mapline/Data/Processed",
+    "maps": "../Mapline/Data/Maps",
     "target": [
         "cs.AI",
         "cs.CL",
