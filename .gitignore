@@ -220,5 +220,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Dataset
-Data/Processed/*.csv
+Data/Processed/*
 Data/Raw/arxiv.json
+!Data/Processed/Processed.zip

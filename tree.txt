@@ -1,15 +1,25 @@
-Template/
+Mapline/
 ├── Dashboard
 │   ├── Pages
 │   │   └── .gitkeep
 │   └── app.py
 ├── Data
 │   ├── Maps
-│   │   └── .gitkeep
+│   │   ├── ArxivConfig.json
+│   │   ├── MapCategories.json
+│   │   ├── MapVocab.json
+│   │   ├── Stats.json
+│   │   ├── Stopwords.json
+│   │   └── TopTerms.json
 │   ├── Processed
-│   │   └── .gitkeep
+│   │   ├── CleanDevelopment.csv
+│   │   ├── CleanWorking.csv
+│   │   ├── DevelopmentMatrix.npz
+│   │   ├── Vectorizer.joblib
+│   │   └── WorkingMatrix.npz
 │   └── Raw
-│       └── .gitkeep
+│       ├── arxiv.json
+│       └── README.md
 ├── Models
 │   └── .gitkeep
 ├── Notebooks
@@ -19,8 +29,16 @@ Template/
 │   ├── Evaluation.ipynb
 │   ├── Modeling.ipynb
 │   └── Pre-Processing.ipynb
+├── Plan
+│   ├── BusinessUnderstanding.md
+│   ├── Evaluation.md
+│   ├── MaplinePlan.md
+│   ├── Modeling.md
+│   └── PreProcessing.md
 ├── Scripts
-│   └── tree.py
+│   ├── Downloader.py
+│   ├── Tree.py
+│   └── Zipper.py
 ├── Skills
 │   ├── Design
 │   │   └── SKILL.md
