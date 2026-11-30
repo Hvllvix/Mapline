@@ -223,3 +223,5 @@ __marimo__/
 Data/*.json
 Data/*.csv
 Data/Raw/arxiv.json
+Data/Processed/*
+!Data/Processed/.gitkeep
