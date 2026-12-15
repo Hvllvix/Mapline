@@ -1,0 +1,10 @@
+{
+    "cs.AI": 0,
+    "cs.CL": 1,
+    "cs.CV": 2,
+    "cs.IR": 3,
+    "cs.LG": 4,
+    "cs.NE": 5,
+    "cs.RO": 6,
+    "stat.ML": 7
+}

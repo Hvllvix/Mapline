@@ -1,0 +1,25 @@
+{
+    "raw": "C:\\Users\\wafae\\Desktop\\Mapline\\Data\\arxiv-metadata-oai-snapshot.json",
+    "processed": "../Data/Processed",
+    "maps": "../Data/Maps",
+    "target": [
+        "cs.AI",
+        "cs.CL",
+        "cs.CV",
+        "cs.IR",
+        "cs.LG",
+        "cs.NE",
+        "cs.RO",
+        "stat.ML"
+    ],
+    "year": 2016,
+    "development": 20000,
+    "working": 100000,
+    "floor": 20,
+    "ceilling": 0.4,
+    "ngrams": [
+        1,
+        3
+    ],
+    "random_state": 205
+}
