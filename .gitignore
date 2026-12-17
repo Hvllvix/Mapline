@@ -221,5 +221,7 @@ __marimo__/
 
 # Dataset
 Data/Processed/*
+!Data/Processed/Vectorizer.joblib
+!Data/Processed/DevelopmentMatrix.npz
+!Data/Processed/WorkingMatrix.npz
 Data/Raw/arxiv.json
-!Data/Processed/Processed.zip
