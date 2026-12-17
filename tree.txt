@@ -15,11 +15,13 @@ Mapline/
 │   │   ├── CleanDevelopment.csv
 │   │   ├── CleanWorking.csv
 │   │   ├── DevelopmentMatrix.npz
+│   │   ├── Processed.zip
 │   │   ├── Vectorizer.joblib
 │   │   └── WorkingMatrix.npz
-│   └── Raw
-│       ├── arxiv.json
-│       └── README.md
+│   ├── Raw
+│   │   ├── arxiv.json
+│   │   └── README.md
+│   └── Maps.zip
 ├── Models
 │   └── .gitkeep
 ├── Notebooks
