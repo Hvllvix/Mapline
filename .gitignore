@@ -230,8 +230,3 @@ Data/Raw/arxiv.json
 Report/*
 !Report/*.tex
 !Report/*.pdf
-
-# Unfinished notebooks
-Notebooks/Modeling-kNN.ipynb
-Notebooks/Modeling-KMeans.ipynb
-Notebooks/Modeling-Apriori.ipynb

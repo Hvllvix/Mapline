@@ -1,15 +1,15 @@
 import pathlib
 import matplotlib.pyplot as plt
 
-def _root() :
+def FindRoot() :
     here = pathlib.Path.cwd().resolve()
     for base in [here, here.parent, here.parent.parent] :
         if (base / '.env').exists() or (base / 'Notebooks').exists() :
             return base
     return here
 
-def _user(root) :
-    env = root / '.env'
+def FindUser(Root) :
+    env = Root / '.env'
     if not env.exists() :
         return ''
     for raw in env.read_text(encoding = 'utf-8').splitlines() :
@@ -21,8 +21,8 @@ def _user(root) :
             return value.strip().strip('"').strip("'")
     return ''
 
-Root = _root()
-User = _user(Root)
+Root = FindRoot()
+User = FindUser(Root)
 Theme = 'Dark' if User == 'Hvllvix' else 'Light'
 
 Palette = {
@@ -42,14 +42,14 @@ Surfaces = {
 
 Colors = {**Surfaces[Theme], **Palette}
 
-_style = Root / 'Notebooks' / 'Themes' / (Theme + '.mplstyle')
-if _style.exists() :
-    plt.style.use(str(_style))
+Style = Root / 'Notebooks' / 'Themes' / (Theme + '.mplstyle')
+if Style.exists() :
+    plt.style.use(str(Style))
 
-_css = Root / 'Notebooks' / 'Themes' / (Theme + '.css')
-ThemeCss = '<style>' + _css.read_text(encoding = 'utf-8') + '</style>' if _css.exists() else ''
+Css = Root / 'Notebooks' / 'Themes' / (Theme + '.css')
+ThemeCss = '<style>' + Css.read_text(encoding = 'utf-8') + '</style>' if Css.exists() else ''
 
 def ApplyTheme() :
-    if _style.exists() :
-        plt.style.use(str(_style))
+    if Style.exists() :
+        plt.style.use(str(Style))
     return Theme
