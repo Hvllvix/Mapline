@@ -1,0 +1,1477 @@
+\documentclass[11pt,a4paper]{report}
+
+% ============================================================
+%  PACKAGES
+% ============================================================
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.6cm,right=2.6cm,headheight=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}                       % Palatino text + math
+\usepackage[scaled=.92]{helvet}             % sans-serif for headings
+\renewcommand{\ttdefault}{lmtt}             % clean monospace
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{etoolbox}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage[explicit]{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{xurl}
+\usepackage[bookmarksnumbered]{hyperref}
+
+% ============================================================
+%  COLOURS
+% ============================================================
+\definecolor{navy}{HTML}{14325C}
+\definecolor{accent}{HTML}{1F6FB2}
+\definecolor{softblue}{HTML}{EAF2FA}
+\definecolor{rowgray}{HTML}{F4F6F9}
+\definecolor{headbg}{HTML}{DCE7F3}
+\definecolor{rulegray}{HTML}{9AA7B8}
+\definecolor{codebg}{HTML}{F7F8FA}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=accent,
+  citecolor=accent,
+  pdftitle={Mapline: Mining the Hidden Structure of AI Research from arXiv Abstracts},
+  pdfauthor={Abdelhafid Ibn Mhand (Hvllvix), Wafae Ben Zhir (Wafae)},
+  pdfsubject={Data Mining Module Project Report}
+}
+
+% ============================================================
+%  TYPOGRAPHY: headings, spacing, lists
+% ============================================================
+\linespread{1.07}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlist[itemize,1]{label=\textcolor{accent}{\textbullet}}
+\setlist[enumerate,1]{label=\textcolor{accent}{\bfseries\arabic*.}}
+
+\titleformat{\chapter}[block]
+  {\sffamily\bfseries\color{navy}\fontsize{26}{30}\selectfont\raggedright\hyphenpenalty=10000 }
+  {\thechapter}{0.6em}{#1}
+  [\vspace{4pt}{\color{accent}\titlerule[1.4pt]}]
+\titleformat{name=\chapter,numberless}[block]
+  {\sffamily\bfseries\color{navy}\fontsize{26}{30}\selectfont\raggedright\hyphenpenalty=10000 }
+  {}{0pt}{#1}
+  [\vspace{4pt}{\color{accent}\titlerule[1.4pt]}]
+\titlespacing*{\chapter}{0pt}{-6pt}{26pt}
+
+\titleformat{\section}
+  {\sffamily\Large\bfseries\color{navy}}{\thesection}{0.7em}{#1}
+\titlespacing*{\section}{0pt}{20pt}{8pt}
+\titleformat{\subsection}
+  {\sffamily\large\bfseries\color{accent}}{\thesubsection}{0.7em}{#1}
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+\titleformat{\subsubsection}
+  {\sffamily\normalsize\bfseries\color{navy}}{\thesubsubsection}{0.7em}{#1}
+
+% ============================================================
+%  HEADERS AND FOOTERS
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\small\color{navy}\nouppercase{\leftmark}}
+\fancyhead[R]{\sffamily\small\color{rulegray}Mapline}
+\fancyfoot[C]{\sffamily\small\color{navy}\thepage}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter\quad #1}{}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\sffamily\small\color{navy}\thepage}%
+}
+
+% ============================================================
+%  TABLES AND CAPTIONS
+% ============================================================
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{6pt}
+\AtBeginEnvironment{table}{\small\rowcolors{2}{rowgray}{white}}
+\captionsetup{font=small,labelfont={bf,color=navy},labelsep=period,
+              format=hang,skip=7pt}
+\captionsetup[table]{position=above}
+\captionsetup[figure]{position=below}
+
+% ============================================================
+%  FIGURES  (placeholder box if the PNG is not found)
+% ============================================================
+\graphicspath{{figures/}}
+\newcommand{\mapfig}[2][]{%
+  \IfFileExists{figures/#2}{\includegraphics[#1]{#2}}{%
+    \fcolorbox{rulegray}{codebg}{\parbox{0.8\linewidth}{\centering\vspace{1.2cm}%
+      \sffamily\small\color{navy} Figure file not found:\\ \texttt{\detokenize{figures/#2}}\vspace{1.2cm}}}}%
+}
+
+% ============================================================
+%  BOXES
+% ============================================================
+\newtcolorbox{insight}[1][Interpretation]{
+  enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+  borderline west={3pt}{0pt}{accent},
+  colback=softblue, left=9pt, right=9pt, top=5pt, bottom=5pt,
+  before skip=8pt, after skip=10pt,
+  fonttitle=\sffamily\bfseries\small\color{navy}, title={#1},
+  coltitle=navy, attach title to upper={\ \ }, 
+}
+\newtcolorbox{codebox}{
+  enhanced, breakable, sharp corners, boxrule=0.4pt, colframe=rulegray,
+  colback=codebg, left=8pt, right=8pt, top=4pt, bottom=4pt,
+  before skip=8pt, after skip=10pt, fontupper=\small
+}
+
+\begin{document}
+
+% ============================================================
+%  TITLE PAGE
+% ============================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.6cm}
+{\sffamily\small\bfseries\color{accent}\MakeUppercase{Data Mining Module \ \textbullet\ \ Project Report}}\\[0.25cm]
+{\sffamily\small\color{rulegray}Academic Year 2026--2027}\\[1.6cm]
+
+{\color{accent}\rule{\textwidth}{2pt}}\\[0.9cm]
+{\sffamily\fontsize{54}{58}\selectfont\bfseries\color{navy}Mapline}\\[0.5cm]
+{\sffamily\Large\color{navy}Mining the Hidden Structure of AI Research\\[2pt]from arXiv Abstracts}\\[0.9cm]
+{\color{accent}\rule{\textwidth}{2pt}}\\[1.8cm]
+
+\begin{tcolorbox}[enhanced,width=0.82\textwidth,center,sharp corners,boxrule=0pt,frame hidden,
+  colback=softblue,borderline west={4pt}{0pt}{accent},left=14pt,right=14pt,top=12pt,bottom=12pt]
+\raggedright
+{\sffamily\bfseries\color{accent}\small\MakeUppercase{Project team}}\\[5pt]
+\begin{tabular}{@{}>{\bfseries}l l@{}}
+Abdelhafid Ibn Mhand & GitHub: \texttt{Hvllvix}\\
+Wafae Ben Zhir & GitHub: \texttt{Wafae}\\
+\end{tabular}\\[12pt]
+{\sffamily\bfseries\color{accent}\small\MakeUppercase{Supervision}}\\[3pt]
+Pr.\ Adil BAQACH\\[12pt]
+{\sffamily\bfseries\color{accent}\small\MakeUppercase{Field}}\\[3pt]
+Data Engineering and Artificial Intelligence\\[12pt]
+{\sffamily\bfseries\color{accent}\small\MakeUppercase{Project repository}}\\[3pt]
+\url{https://github.com/Hvllvix/Mapline}
+\end{tcolorbox}
+
+\vfill
+{\sffamily\color{navy}\today}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+% ============================================================
+%  ABSTRACT
+% ============================================================
+\chapter*{Abstract}
+\markboth{Abstract}{}
+\addcontentsline{toc}{chapter}{Abstract}
+The rapid growth of Artificial Intelligence research has made it increasingly difficult for students, researchers, and teams to understand the structure of the field. arXiv hosts hundreds of thousands of AI-related papers, and keyword search only helps when the user already knows what to look for. This project, \textbf{Mapline}, addresses this problem by mining the hidden structure of AI research using only paper abstracts.
+
+Using the Cornell University arXiv metadata snapshot, we filtered papers from eight target categories (\texttt{cs.AI}, \texttt{cs.CL}, \texttt{cs.CV}, \texttt{cs.IR}, \texttt{cs.LG}, \texttt{cs.NE}, \texttt{cs.RO}, \texttt{stat.ML}) published from 2016 to 2026. After deduplication and cleaning, we constructed a working sample of 99{,}989 abstracts and a development sample of 20{,}000 abstracts. We transformed abstracts into TF-IDF vectors (1--3 grams, 76{,}666 terms), then applied unsupervised and supervised data mining methods: K-Means clustering for topic discovery, k-Nearest Neighbors for category validation, and Apriori/FP-Growth for association-rule mining.
+
+The final K-Means model ($k=18$) discovered interpretable topics such as Large Language Models, Vision-Language and Multimodal Models, Reinforcement Learning, Robotics and Motion Control, Graph Learning, and Speech Recognition. The discovered structure showed meaningful temporal shifts: LLM and multimodal topics grew strongly in recent years, while older NLP and convolutional-vision topics declined in share. External validation confirmed that text carries real category signal: K-Means purity reached 0.575 (vs. 0.283 random baseline) on 8 categories and 0.764 on a coarse 3-group mapping; k-NN achieved 0.646 strict accuracy and 0.566 macro-F1 (vs. 0.283 majority baseline), with lenient accuracy of 0.775. Association-rule mining produced 50 global high-confidence rules and 126 topic-specific rules, with FP-Growth proving substantially more scalable than Apriori at lower supports.
+
+The project demonstrates that classical data mining methods can produce a useful, interpretable map of AI research topics from abstract text alone, while also exposing real limitations such as category overlap, high-dimensional sparsity, and generic abstract language.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Data Mining, TF-IDF, K-Means, k-NN, Apriori, FP-Growth, arXiv, Topic Discovery, Clustering, Association Rules.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+\pagenumbering{arabic}
+
+% -------------------- CHAPTER 1 --------------------
+\chapter{Introduction}
+\section{Context and Motivation}
+Artificial Intelligence research is expanding at an unprecedented pace. Every month, thousands of new papers are posted on arXiv across subfields such as computer vision, natural language processing, machine learning, robotics, and information retrieval. For a newcomer, this growth creates a practical problem: it is hard to see what the main topics are, how large they are, which terms define them, and how they relate.
+
+Traditional keyword search is useful but limited. It requires prior knowledge of the vocabulary and returns a narrow list of papers rather than a global map of the field. The motivation behind Mapline is that papers about the same topic tend to use similar words. Therefore, abstract text itself contains latent structure that can be extracted with data mining methods.
+
+\section{Problem Statement}
+The core question of this project is:
+\begin{insight}[Research question]
+\emph{Can we automatically discover the main research topics of AI, and the relations between them, using only the text of paper abstracts?}
+\end{insight}
+
+This question is translated into concrete data mining tasks: text representation, similarity measurement, clustering, nearest-neighbor validation, and association-rule mining.
+
+\section{Project Objectives}
+The project has the following objectives:
+\begin{enumerate}
+    \item Build a clean and reproducible text corpus from arXiv abstracts.
+    \item Represent abstracts numerically using TF-IDF.
+    \item Discover research topics using K-Means clustering.
+    \item Validate whether text similarity reflects real category structure using k-NN.
+    \item Mine frequent term associations using Apriori and FP-Growth.
+    \item Evaluate the discovered structure with internal, external, and interpretability criteria.
+    \item Produce a report and artifacts that can be reused or extended.
+\end{enumerate}
+
+\section{Project Team and Repository}
+The project was developed by:
+\begin{itemize}
+    \item \textbf{Abdelhafid Ibn Mhand} --- GitHub: \texttt{Hvllvix}
+    \item \textbf{Wafae Ben Zhir} --- GitHub: \texttt{Wafae}
+\end{itemize}
+The source repository is available at: \url{https://github.com/Hvllvix/Mapline}.
+
+\section{Report Organization}
+This report follows the CRISP-DM structure. Chapter~2 presents business understanding. Chapter~3 describes data understanding. Chapter~4 details data preparation. Chapter~5 covers modeling. Chapter~6 evaluates results. Chapter~7 discusses deployment, reproducibility, and limitations. Chapter~8 concludes and proposes future work. Appendices provide additional technical details.
+
+% -------------------- CHAPTER 2 --------------------
+\chapter{Business Understanding}
+\section{Business Context}
+The project is situated in the context of AI literature exploration. The dataset comes from arXiv, a large open preprint repository. Each paper record contains metadata such as title, abstract, categories, and update date. The business context is not commercial; it is an analytical decision-support context for students and researchers.
+
+\begin{table}[H]
+\centering
+\caption{Business context summary.}
+\begin{tabularx}{\textwidth}{lY}
+\toprule
+\rowcolor{headbg}\textbf{Aspect} & \textbf{Detail} \\
+\midrule
+Platform & arXiv (open preprint repository) \\
+Domain & Artificial Intelligence research \\
+Data per paper & Title, abstract (150--250 words typical), categories, update date \\
+Problem scale & Hundreds of thousands of AI papers; manual reading is infeasible \\
+Target users & Students choosing topics, researchers entering new areas, teams tracking the field \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Business Problem}
+The main business problem is the lack of a readable map of AI research. A student choosing a research subject may not know which subfields are large, which are emerging, and how they are connected. A keyword query can retrieve papers, but cannot summarize the whole landscape.
+
+\section{Business Objectives}
+The business objective is to build an automatic map of AI research topics that can be understood in minutes. The map should answer four questions:
+\begin{table}[H]
+\centering
+\caption{Business questions and expected value.}
+\begin{tabularx}{\textwidth}{cY Y}
+\toprule
+\rowcolor{headbg}\textbf{\#} & \textbf{Business question} & \textbf{Value to user} \\
+\midrule
+1 & Which topics exist? & Gives an overview of the field without prior labels. \\
+2 & How large is each topic? & Shows which areas are common or niche in the sample. \\
+3 & Which words define each topic? & Provides interpretable topic names and search vocabulary. \\
+4 & How are topics related / evolving? & Reveals proximity, overlap, and temporal shifts. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data Mining Goals}
+The business questions are mapped to data mining tasks as shown in Table~\ref{tab:dm-goals}.
+
+\begin{table}[H]
+\centering
+\caption{Mapping business questions to data mining tasks.}
+\label{tab:dm-goals}
+\begin{tabularx}{\textwidth}{Y Y Y Y}
+\toprule
+\rowcolor{headbg}\textbf{Business need} & \textbf{Task} & \textbf{Method} & \textbf{Output} \\
+\midrule
+Make text usable by algorithms & Representation & TF-IDF & Document-term matrix \\
+Measure abstract similarity & Similarity analysis & Cosine/\allowbreak Euclidean/\allowbreak Jaccard & Distance choice justification \\
+Discover topics and sizes & Clustering & K-Means & Cluster labels and sizes \\
+Name topics & Feature extraction & Top TF-IDF terms per cluster & Human-readable topic names \\
+Understand relations/evolution & Comparison/\allowbreak projection & Centroid similarity, 2D map, yearly shares & Topic relations and trends \\
+Find term co-occurrence & Pattern mining & Apriori / FP-Growth & Association rules \\
+Validate category signal & Classification & k-NN & Accuracy, macro-F1, confusion matrix \\
+Assess quality & Evaluation & Silhouette, DB, Purity, ARI & Quality report \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Success Criteria}
+Success criteria were defined before final modeling.
+\begin{table}[H]
+\centering
+\caption{Success criteria.}
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+\rowcolor{headbg}\textbf{Criterion} & \textbf{Metric} & \textbf{Expected good result} \\
+\midrule
+Internal structure & Silhouette, Davies-Bouldin, stability & Better than alternative settings; stable across seeds. \\
+External agreement & Purity, ARI, k-NN accuracy/F1 & Clearly above random/majority baselines. \\
+Interpretability & Top terms + title inspection & Most clusters can be named clearly. \\
+Rule usefulness & Support, confidence, lift & Rules have lift $>1$ and are meaningful. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Project Risks and Constraints}
+\begin{table}[H]
+\centering
+\caption{Risks, constraints, and mitigations.}
+\begin{tabularx}{\textwidth}{lY Y}
+\toprule
+\rowcolor{headbg}\textbf{Risk/Constraint} & \textbf{Impact} & \textbf{Mitigation} \\
+\midrule
+Large raw dataset (5.7 GB) & Cannot process everything in memory & JSON-lines streaming, filtered sample, sparse matrices. \\
+Overlapping categories (cs.AI/cs.LG/stat.ML) & Lower external agreement & Report overlap; use coarse grouping and lenient metrics. \\
+High-dimensional sparse TF-IDF & Low silhouette values & Use cosine distance, compare settings, interpret relatively. \\
+Generic abstract words & Weak/noisy clusters & Domain stopwords, min\_\allowbreak{}df/max\_\allowbreak{}df, lemmatization. \\
+Apriori memory blow-up & Rule mining fails at low support & Use FP-Growth and compare runtimes. \\
+Label noise & Imperfect ground truth & Use categories only for validation, not clustering. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Initial Plan vs. Implemented Scope}
+The initial plan (MaplinePlan.md) was ambitious and included multiple representations (LSA/SBERT), hierarchical density methods, Mantel tests, temporal emerging patterns, and outlier case studies. The implemented repository delivers the core data-mining pipeline and three major modeling notebooks: K-Means clustering, k-NN validation, and Apriori/FP-Growth rule mining. This report is grounded in the implemented artifacts and actual outputs.
+
+% -------------------- CHAPTER 3 --------------------
+\chapter{Data Understanding}
+\section{Data Source}
+The raw data is the Cornell University arXiv metadata snapshot (Kaggle). The local raw file is:
+\begin{codebox}
+\begin{verbatim}
+Data/Raw/arxiv.json  (about 5.7 GB, JSON Lines)
+\end{verbatim}
+\end{codebox}
+Each line is one JSON object representing one paper. The notebook reads it as JSON lines (\texttt{lines=True}).
+
+\section{Raw Fields}
+The important fields used by the project are listed below.
+\begin{table}[H]
+\centering
+\caption{Raw data fields and their role.}
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+\rowcolor{headbg}\textbf{Field} & \textbf{Used?} & \textbf{Role} \\
+\midrule
+\texttt{abstract} & Yes & Main text used for TF-IDF features and mining. \\
+\texttt{title} & Yes & Interpretation, examples, and readability of results. \\
+\texttt{categories} & Yes & Filter target corpus; later evaluation only. \\
+\texttt{update\_\allowbreak{}date} & Yes & Year filtering and temporal analysis. \\
+\texttt{authors}, \texttt{doi}, etc. & No & Not needed for topic discovery from abstract text. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Target Scope}
+The project scope is defined in \texttt{Data/Maps/ArxivConfig.json}:
+\begin{table}[H]
+\centering
+\caption{Project configuration (ArxivConfig.json).}
+\begin{tabular}{ll}
+\toprule
+\rowcolor{headbg}\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Target categories & cs.AI, cs.CL, cs.CV, cs.IR, cs.LG, cs.NE, cs.RO, stat.ML \\
+Year threshold & $\geq 2016$ (implemented as \texttt{year > 2015}) \\
+Development sample & 20,000 documents \\
+Working sample & 100,000 documents \\
+Min document frequency & 20 \\
+Max document frequency & 0.40 \\
+N-gram range & (1, 3) \\
+Random state & 205 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Corpus Filtering and Volume}
+The preprocessing notebook filters the raw file by target categories, year, and non-empty abstracts. It also deduplicates exact duplicate abstracts.
+
+\begin{table}[H]
+\centering
+\caption{Global corpus statistics after filtering.}
+\begin{tabular}{lr}
+\toprule
+\rowcolor{headbg}\textbf{Metric} & \textbf{Value} \\
+\midrule
+Filtered records (target categories, year $>2015$) & 667,858 \\
+Exact duplicate abstracts removed & 135 \\
+Remaining records & 667,723 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\mapfig[width=0.95\textwidth]{YearDistribution.png}
+\caption{Filtered corpus size per year (2016--2026). The 2026 bar is large but may correspond to a partial/snapshot effect; the report treats year distribution as descriptive of the snapshot.}
+\label{fig:year-dist}
+\end{figure}
+
+\section{Category Distribution}
+The working sample is stratified by year, not by category. Therefore, category sizes remain naturally imbalanced, reflecting the arXiv snapshot and the selected AI categories.
+
+\begin{figure}[H]
+\centering
+\mapfig[width=0.9\textwidth]{CategoryDistribution.png}
+\caption{Working sample category distribution (after cleaning; $n=99{,}989$).}
+\label{fig:cat-dist}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Working sample category counts.}
+\begin{tabular}{lrr}
+\toprule
+\rowcolor{headbg}\textbf{Category} & \textbf{Documents} & \textbf{Share (\%)} \\
+\midrule
+cs.CV & 28,325 & 28.33 \\
+cs.AI & 24,541 & 24.54 \\
+cs.LG & 23,972 & 23.97 \\
+cs.CL & 12,175 & 12.18 \\
+cs.RO & 4,799 & 4.80 \\
+cs.IR & 2,463 & 2.46 \\
+stat.ML & 2,436 & 2.44 \\
+cs.NE & 1,279 & 1.28 \\
+\midrule
+Total & 99,990 (99,989 after empty-vector removal) & 100.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data Quality Issues Identified}
+During data understanding and preparation, several issues were identified:
+\begin{itemize}
+    \item \textbf{Scale:} raw file is too large for naive in-memory workflows.
+    \item \textbf{Noise:} abstracts contain LaTeX commands, math, URLs, punctuation, and digits.
+    \item \textbf{Duplicates:} exact duplicate abstracts exist (135 removed).
+    \item \textbf{Label ambiguity:} papers may belong to multiple categories; \texttt{primary} is chosen as the first target category in alphabetical order.
+    \item \textbf{Category overlap:} cs.AI, cs.LG, and stat.ML are conceptually close.
+    \item \textbf{Empty post-cleaning vector:} one working-sample abstract became empty after cleaning/vectorization and was removed before modeling.
+\end{itemize}
+
+% -------------------- CHAPTER 4 --------------------
+\chapter{Data Preparation}
+\section{Preparation Pipeline}
+The preparation pipeline is implemented in \texttt{Notebooks/Pre-Processing.ipynb}. Figure~\ref{fig:pipeline} summarizes the full project pipeline.
+
+\begin{figure}[H]
+\centering
+\mapfig[width=0.98\textwidth]{pipeline.png}
+\caption{End-to-end Mapline pipeline from raw arXiv JSON to evaluation.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Filtering and Primary Category}
+The raw records are loaded with selected columns (\texttt{id,title,abstract,categories,update\_\allowbreak{}date}). The notebook then:
+\begin{enumerate}
+    \item Parses \texttt{update\_\allowbreak{}date} and extracts \texttt{year}.
+    \item Splits category strings into lists.
+    \item Keeps rows with at least one target category and year $> 2015$.
+    \item Drops rows with missing/empty abstracts.
+    \item Computes \texttt{primary} as the first target category in alphabetical order.
+    \item Removes exact duplicate abstracts.
+\end{enumerate}
+
+The \texttt{primary} label is used for stratification summaries and validation. It is not used by K-Means during clustering.
+
+\section{Text Cleaning}
+The cleaning function applies the following transformations:
+\begin{table}[H]
+\centering
+\caption{Text cleaning operations.}
+\begin{tabularx}{\textwidth}{lY}
+\toprule
+\rowcolor{headbg}\textbf{Operation} & \textbf{Purpose / Example} \\
+\midrule
+Remove LaTeX blocks \& commands & Removes \texttt{\textbackslash(...\textbackslash)}, \texttt{\textbackslash[...\textbackslash]}, and commands like \texttt{\textbackslash cite\{\}}. \\
+Remove URLs/emails & Eliminates non-semantic web artifacts. \\
+Remove non-letter characters & Drops digits/punctuation/symbols that add noise. \\
+Lowercasing & Normalizes case for matching. \\
+Whitespace normalization & Collapses repeated spaces/tabs/newlines. \\
+Token filtering & Keeps alphabetic tokens with length $>2$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Lemmatization and Stopword Strategy}
+The notebook uses NLTK resources:
+\begin{itemize}
+    \item \texttt{WordNetLemmatizer} for lemmatization.
+    \item POS tagging (\texttt{averaged\_\allowbreak{}perceptron\_\allowbreak{}tagger\_\allowbreak{}eng}) to map POS tags to WordNet POS.
+    \item English stopwords from NLTK.
+    \item Domain-specific stopwords: \texttt{paper, result, show, method, approach, propose, proposed, study, work, using, based, use, also, however}.
+\end{itemize}
+
+This hybrid stopword strategy removes both general English function words and generic academic words that do not discriminate AI subtopics.
+
+\section{Sampling Strategy}
+Two samples were created from the cleaned corpus:
+\begin{table}[H]
+\centering
+\caption{Sampling strategy.}
+\begin{tabularx}{\textwidth}{l c Y}
+\toprule
+\rowcolor{headbg}\textbf{Sample} & \textbf{Size} & \textbf{Construction and use} \\
+\midrule
+Development & 20,000 & Random sample from filtered cleaned corpus. Used for distance inspection and K selection. \\
+Working & 100,000 requested (99,990 produced) & Stratified by year: 9,090 per year for 11 years. Used for final K-Means, k-NN, and rule mining. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The use of a fixed random state (\texttt{205}) makes sampling reproducible.
+
+\section{TF-IDF Vectorization}
+The cleaned text was vectorized using \texttt{TfidfVectorizer} with the configuration in Table~\ref{tab:tfidf-config}.
+
+\begin{table}[H]
+\centering
+\caption{TF-IDF vectorization configuration.}
+\label{tab:tfidf-config}
+\begin{tabular}{ll}
+\toprule
+\rowcolor{headbg}\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\texttt{ngram\_\allowbreak{}range} & (1, 3) \\
+\texttt{min\_\allowbreak{}df} & 20 \\
+\texttt{max\_\allowbreak{}df} & 0.40 \\
+\texttt{sublinear\_\allowbreak{}tf} & True \\
+\texttt{norm} & l2 \\
+\texttt{dtype} & float32 \\
+\texttt{strip\_\allowbreak{}accents} & unicode \\
+Stopwords & NLTK English + domain stopwords \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why TF-IDF?}
+TF-IDF gives higher weight to terms that are frequent in a document but not ubiquitous across the corpus. For a term $t$ in document $d$:
+\begin{equation}
+\mathrm{tfidf}(t,d) = \mathrm{tf}(t,d) \times \mathrm{idf}(t), \qquad \mathrm{idf}(t)=\log\frac{1+n}{1+\mathrm{df}(t)}+1.
+\end{equation}
+With \texttt{sublinear\_\allowbreak{}tf=True}, term frequency is scaled as $1+\log(\mathrm{tf})$, reducing the impact of very frequent terms. L2 normalization makes documents comparable despite different abstract lengths.
+
+\section{Prepared Artifacts}
+The preparation phase produced the following artifacts:
+\begin{table}[H]
+\centering
+\caption{Main prepared artifacts.}
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+\rowcolor{headbg}\textbf{Artifact} & \textbf{Location} & \textbf{Description} \\
+\midrule
+ArxivConfig.json & \texttt{Data/Maps/} & Configuration for paths, categories, years, sample sizes, TF-IDF settings. \\
+Stats.json & \texttt{Data/Maps/} & Filtered count, duplicates, yearly counts. \\
+Stopwords.json & \texttt{Data/Maps/} & Full stopword list used by preprocessing. \\
+MapVocab.json & \texttt{Data/Maps/} & Vocabulary mapping (76,666 terms). \\
+TopTerms.json & \texttt{Data/Maps/} & Top TF-IDF terms overall and by category. \\
+DevelopmentMatrix.npz & \texttt{Data/Processed/} & Sparse TF-IDF matrix for dev sample. \\
+WorkingMatrix.npz & \texttt{Data/Processed/} & Sparse TF-IDF matrix for working sample. \\
+Vectorizer.joblib & \texttt{Data/Processed/} & Fitted TF-IDF vectorizer. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\mapfig[width=0.82\textwidth]{MatrixStats.png}
+\caption{TF-IDF matrix sizes. The working matrix has 99,990 rows, 76,666 columns, and 11,439,875 non-zero values.}
+\label{fig:matrix-stats}
+\end{figure}
+
+\section{Prepared Data Quality Checks}
+The notebooks report key checks:
+\begin{itemize}
+    \item Development: 20,000 CSV rows = 20,000 matrix rows.
+    \item Working: 99,990 CSV rows = 99,990 matrix rows before empty-row filtering; 99,989 used for clustering.
+    \item Same vocabulary across development, working, and vectorizer (76,666 terms).
+    \item Matrices/vectors are L2-normalized.
+    \item One working abstract had an empty vector after cleaning and was removed from modeling.
+\end{itemize}
+
+\section{Top Terms After Preprocessing}
+The extracted top terms provide an initial sanity check. Overall terms include \textit{data, network, learn, image, task, use, performance, problem, algorithm, system}. Category-specific terms are more meaningful: \texttt{cs.CV} emphasizes image/object/segmentation; \texttt{cs.CL} emphasizes language/text/word/sentence/translation; \texttt{cs.RO} emphasizes robot/control/motion/planning.
+
+\begin{figure}[H]
+\centering
+\mapfig[width=0.88\textwidth]{TopTermsOverall.png}
+\caption{Top 20 overall TF-IDF terms in the working sample.}
+\label{fig:top-terms-overall}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\mapfig[width=0.98\textwidth]{TopTermsByCategory.png}
+\caption{Top TF-IDF terms by selected categories. The category vocabularies are visibly distinct.}
+\label{fig:top-terms-cat}
+\end{figure}
+
+% -------------------- CHAPTER 5 --------------------
+\chapter{Modeling}
+\section{Modeling Overview}
+The modeling phase uses the prepared TF-IDF matrices to answer the data mining objectives. Three modeling notebooks were implemented:
+\begin{itemize}
+    \item \texttt{Modeling-KMeans.ipynb}: distance inspection, K-Means model selection, final clustering, topic naming, topic relations, temporal evolution, and 2D visualization.
+    \item \texttt{Modeling-kNN.ipynb}: k-NN category prediction as a supervised validation of the text representation.
+    \item \texttt{Modeling-Apriori.ipynb}: frequent itemsets and association rules using Apriori and FP-Growth.
+\end{itemize}
+
+\section{Distance Study}
+\subsection{Distance Definitions}
+For two TF-IDF vectors $a$ and $b$ (L2-normalized), the notebook compares:
+\begin{align}
+d_{cos}(a,b) &= 1 - \frac{a\cdot b}{\|a\|\|b\|} = 1 - a\cdot b,\\
+d_{euc}(a,b) &= \|a-b\| = \sqrt{2(1-a\cdot b)} \quad \text{(for unit vectors)},\\
+d_{jac}(A,B) &= 1 - \frac{|A\cap B|}{|A\cup B|}.
+\end{align}
+Cosine and Euclidean are distance measures on weighted vectors; Jaccard is a set-based distance over term presence.
+
+\subsection{Distance Comparison Result}
+A small illustrative example in the notebook showed that cosine and Euclidean preserve the same ranking for normalized vectors, while Jaccard can differ because it ignores weights. On a random sample of 2,000 development abstracts (1,999,000 pairs), the observed pairwise distance summary was:
+
+\begin{table}[H]
+\centering
+\caption{Pairwise distance statistics on a 2,000-document sample (1,999,000 pairs).}
+\begin{tabular}{lrrrrrr}
+\toprule
+\rowcolor{headbg}\textbf{Distance} & \textbf{Mean} & \textbf{Std} & \textbf{Min} & \textbf{25\%} & \textbf{50\%} & \textbf{Max} \\
+\midrule
+Cosine & 0.982 & 0.017 & 0.714 & 0.977 & 0.985 & 1.000 \\
+Euclidean & 1.402 & 0.015 & 1.195 & 1.398 & 1.403 & 1.414 \\
+Jaccard & 0.973 & 0.019 & 0.813 & 0.965 & 0.975 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Spearman rank correlation between distance measures.}
+\begin{tabular}{lrrr}
+\toprule
+\rowcolor{headbg} & \textbf{Cosine} & \textbf{Euclidean} & \textbf{Jaccard} \\
+\midrule
+Cosine & 1.000 & 1.000 & 0.851 \\
+Euclidean & 1.000 & 1.000 & 0.851 \\
+Jaccard & 0.851 & 0.851 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{insight}
+Cosine and Euclidean are perfectly rank-equivalent on normalized TF-IDF vectors ($\rho=1.000$), as expected. Jaccard is strongly correlated ($\rho=0.851$) but not identical because it ignores term weights. Cosine was selected as the main distance for clustering and k-NN.
+\end{insight}
+
+\section{K-Means Clustering}
+\subsection{Why K-Means}
+K-Means was selected because it scales to 100k sparse vectors, provides centroids that can be interpreted through top terms, and fits the course scope. Alternatives considered in planning included DBSCAN and AGNES; they were not used as final full-scale models due to distance-concentration and memory constraints.
+
+\subsection{Model Selection on Development Sample}
+K-Means was run on the 20,000-document development matrix for $k \in \{4,6,8,\ldots,30\}$. The notebook also measured stability (Adjusted Rand Index across seeds) for selected values.
+
+\begin{table}[H]
+\centering
+\caption{K-Means selection metrics (development sample).}
+\label{tab:k-selection}
+\begin{tabular}{rrrrrr}
+\toprule
+\rowcolor{headbg}\textbf{k} & \textbf{Inertia} & \textbf{Silhouette} & \textbf{Davies-Bouldin} & \textbf{Min cluster} & \textbf{Max cluster} \\
+\midrule
+4  & 19535.04 & 0.0041 & 17.94 & 2645 & 8232 \\
+6  & 19494.90 & 0.0042 & 17.40 & 1923 & 5501 \\
+8  & 19464.17 & 0.0045 & 16.25 & 1694 & 3875 \\
+10 & 19439.68 & 0.0045 & 15.59 & 463  & 3173 \\
+12 & 19414.54 & 0.0046 & 14.88 & 712  & 2691 \\
+14 & 19395.66 & 0.0048 & 14.47 & 321  & 3121 \\
+16 & 19369.71 & 0.0046 & 13.84 & 437  & 2875 \\
+18 & 19354.01 & 0.0053 & 13.76 & 440  & 1927 \\
+20 & 19335.04 & 0.0047 & 13.08 & 282  & 3014 \\
+22 & 19319.94 & 0.0055 & 13.42 & 134  & 2525 \\
+24 & 19302.08 & 0.0060 & 12.69 & 132  & 1724 \\
+26 & 19285.05 & 0.0058 & 12.60 & 148  & 2080 \\
+28 & 19271.11 & 0.0061 & 12.44 & 134  & 1906 \\
+30 & 19261.40 & 0.0059 & 12.09 & 132  & 1455 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\mapfig[width=0.98\textwidth]{KSelection.png}
+\caption{K-Means model selection curves. The chosen value $k=18$ balances interpretability and quality; it improves over $k=16$ and $k=20$ on silhouette while avoiding very small clusters.}
+\label{fig:k-selection}
+\end{figure}
+
+Stability checks (mean ARI across seeds) gave: $k=10: 0.556$, $k=18: 0.513$, $k=24: 0.419$. This shows a trade-off: larger $k$ gives finer topics but lower stability. The final choice was $k=18$.
+
+\subsection{Final K-Means Model}
+The final model was fit on the working sample (99,989 non-empty vectors) with $k=18$, \texttt{n\_\allowbreak{}init=10}, \texttt{random\_\allowbreak{}state=205}. Training time was about 610 seconds. The final model quality on a 10,000-document sample was:
+\begin{itemize}
+    \item Silhouette (cosine): 0.0056
+    \item Davies-Bouldin: 14.274
+    \item Negative silhouette share: 30.16\%
+\end{itemize}
+
+These absolute values are low, which is expected in high-dimensional sparse TF-IDF space with overlapping categories. The result is therefore interpreted comparatively and semantically.
+
+\section{Discovered Topics}
+\subsection{Topic List and Sizes}
+Table~\ref{tab:topics} shows the 18 discovered topics, their sizes, and representative terms.
+
+\begin{table}[H]
+\centering
+\caption{Discovered K-Means topics ($k=18$, working sample).}
+\label{tab:topics}
+\small
+\begin{tabularx}{\textwidth}{r Y r r}
+\toprule
+\rowcolor{headbg}\textbf{ID} & \textbf{Topic name (manual)} & \textbf{Size} & \textbf{Share (\%)} \\
+\midrule
+12 & General AI and ML systems (generic) & 15,387 & 15.4 \\
+14 & Statistical learning and high-dimensional estimation & 8,899 & 8.9 \\
+9  & 3D vision, reconstruction and image quality & 7,799 & 7.8 \\
+4  & Deep neural network architectures & 7,654 & 7.7 \\
+7  & Natural language processing & 7,005 & 7.0 \\
+15 & Supervised learning, labels and domain adaptation & 6,862 & 6.9 \\
+16 & Vision-language and multimodal models & 5,712 & 5.7 \\
+0  & Optimization, bandits and learning theory & 5,552 & 5.6 \\
+8  & Video analysis and object detection & 4,853 & 4.9 \\
+13 & Robotics and motion control & 4,825 & 4.8 \\
+6  & Large language models & 4,586 & 4.6 \\
+11 & Reinforcement learning & 4,115 & 4.1 \\
+10 & Convolutional neural networks & 4,077 & 4.1 \\
+2  & Graph learning and knowledge graphs & 3,114 & 3.1 \\
+5  & Image segmentation & 3,085 & 3.1 \\
+3  & Adversarial attacks and GANs & 2,692 & 2.7 \\
+17 & Speech recognition and machine translation & 2,420 & 2.4 \\
+1  & Recommender systems & 1,352 & 1.4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\mapfig[width=0.95\textwidth]{ClusterSizes.png}
+\caption{Cluster sizes for the final K-Means model. The largest cluster is a generic AI/ML systems cluster, which is a known limitation of abstract-level TF-IDF.}
+\label{fig:cluster-sizes}
+\end{figure}
+
+\subsection{Topic Interpretation}
+The topic names were assigned manually using top TF-IDF terms and representative titles. Examples:
+\begin{itemize}
+    \item \textbf{Large language models (6):} \textit{llm, large language, language model, prompt, reasoning, gpt}.
+    \item \textbf{Robotics and motion control (13):} \textit{robot, control, trajectory, planning, manipulation, environment}.
+    \item \textbf{Graph learning and knowledge graphs (2):} \textit{graph, node, gnn, edge, knowledge graph}.
+    \item \textbf{Speech recognition and machine translation (17):} \textit{speech, translation, asr, speaker, recognition}.
+    \item \textbf{General AI and ML systems (12):} broad terms like \textit{system, data, machine, use, provide, learn}; this cluster is less semantically pure.
+\end{itemize}
+
+\section{Topic Quality and Similarity}
+\begin{figure}[H]
+\centering
+\mapfig[width=0.92\textwidth]{ClusterSilhouette.png}
+\caption{Per-cluster silhouette scores. Specific topics (recommender systems, LLMs, adversarial/GANs, speech/MT) are more coherent than broad topics.}
+\label{fig:cluster-sil}
+\end{figure}
+
+The most similar topic pairs by centroid cosine similarity were:
+\begin{table}[H]
+\centering
+\caption{Most similar topic pairs (centroid cosine similarity).}
+\begin{tabularx}{\textwidth}{YYr}
+\toprule
+\rowcolor{headbg}\textbf{Topic A} & \textbf{Topic B} & \textbf{Similarity} \\
+\midrule
+Optimization, bandits \& learning theory & Statistical learning \& HD estimation & 0.738 \\
+Video analysis \& object detection & 3D vision/reconstruction/image quality & 0.733 \\
+Deep neural network architectures & Convolutional neural networks & 0.712 \\
+General AI/ML systems (generic) & Supervised learning/labels/domain adaptation & 0.707 \\
+General AI/ML systems (generic) & Statistical learning \& HD estimation & 0.701 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These relations are plausible: optimization/statistical learning overlap; vision subtopics overlap; and the generic cluster sits near several methodological areas.
+
+\section{Temporal Evolution of Topics}
+The K-Means notebook computed topic shares in the first and last available years and their percentage-point change. The strongest trends are shown in Figure~\ref{fig:topic-evolution}.
+
+\begin{figure}[H]
+\centering
+\mapfig[width=0.95\textwidth]{TopicEvolution.png}
+\caption{Topic share change from first to last year in the working sample. LLM and vision-language topics show the largest growth.}
+\label{fig:topic-evolution}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Largest topic share changes (percentage points).}
+\begin{tabular}{lrrr}
+\toprule
+\rowcolor{headbg}\textbf{Topic} & \textbf{First year (\%)} & \textbf{Last year (\%)} & \textbf{Change (pp)} \\
+\midrule
+Vision-language \& multimodal models & 0.4 & 21.7 & +21.3 \\
+Large language models & 0.0 & 14.1 & +14.1 \\
+Reinforcement learning & 2.0 & 4.9 & +2.9 \\
+Robotics and motion control & 3.7 & 5.9 & +2.2 \\
+Natural language processing & 10.5 & 2.3 & -8.2 \\
+Statistical learning \& HD estimation & 16.2 & 8.2 & -8.0 \\
+Convolutional neural networks & 6.2 & 0.6 & -5.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{insight}
+The topic landscape shifts toward LLMs and multimodal systems, while several pre-LLM or more classical areas decline in relative share. This does not prove a decline in absolute paper count; it indicates changing composition in the sampled corpus.
+\end{insight}
+
+\section{k-NN Validation}
+\subsection{Rationale}
+K-Means is unsupervised and does not use category labels. To verify that TF-IDF vectors contain category signal, a supervised k-NN classifier was trained to predict the primary arXiv category.
+
+\subsection{Experimental Setup}
+\begin{itemize}
+    \item Data: 99,989 working-sample abstracts.
+    \item Split: 70\% train (69,992), 10\% validation (9,999), 20\% test (19,998), stratified by primary category.
+    \item Distance: cosine (main), Jaccard (comparison).
+    \item k values: 1, 3, 5, 7, 10, 15, 20, 30, 50.
+    \item Vote: majority and distance-weighted.
+\end{itemize}
+
+\subsection{Validation Results}
+The selected configuration was $k=10$, weighted vote, cosine distance.
+
+\begin{figure}[H]
+\centering
+\mapfig[width=0.95\textwidth]{KNNKSweep.png}
+\caption{k-NN performance across $k$ values. Cosine is slightly better than Jaccard, especially for macro-F1 around $k=10$.}
+\label{fig:knn-sweep}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{k-NN test results.}
+\begin{tabular}{lr}
+\toprule
+\rowcolor{headbg}\textbf{Metric} & \textbf{Value} \\
+\midrule
+Accuracy (strict, primary category) & 0.646 \\
+Macro-F1 & 0.566 \\
+Accuracy (lenient: any listed category) & 0.775 \\
+Accuracy (coarse: vision/language/other) & 0.804 \\
+Majority-class baseline accuracy & 0.283 \\
+Random-by-share baseline accuracy & 0.216 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Confusion Matrix}
+\begin{figure}[H]
+\centering
+\mapfig[width=0.78\textwidth]{KNNConfusionMatrix.png}
+\caption{k-NN confusion matrix on the test set. Most confusion occurs between cs.AI, cs.LG, and stat.ML, which are semantically overlapping categories.}
+\label{fig:knn-cm}
+\end{figure}
+
+\subsection{Per-Class Performance}
+\begin{table}[H]
+\centering
+\caption{k-NN per-class test performance.}
+\begin{tabular}{lrrrr}
+\toprule
+\rowcolor{headbg}\textbf{Category} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Support} \\
+\midrule
+cs.AI & 0.548 & 0.448 & 0.493 & 4908 \\
+cs.CL & 0.667 & 0.687 & 0.677 & 2435 \\
+cs.CV & 0.755 & 0.824 & 0.788 & 5665 \\
+cs.IR & 0.588 & 0.428 & 0.495 & 493 \\
+cs.LG & 0.596 & 0.686 & 0.638 & 4794 \\
+cs.NE & 0.540 & 0.449 & 0.490 & 256 \\
+cs.RO & 0.679 & 0.706 & 0.692 & 960 \\
+stat.ML & 0.444 & 0.179 & 0.255 & 487 \\
+\midrule
+Macro avg & 0.602 & 0.551 & 0.566 & 19998 \\
+Weighted avg & 0.637 & 0.646 & 0.637 & 19998 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The k-NN results confirm that abstract text contains strong category signal. The main errors are semantically plausible (e.g., stat.ML predicted as cs.LG), supporting the claim that labels are noisy/overlapping rather than arbitrary.
+
+\section{Association Rule Mining}
+\subsection{Transaction Construction}
+For Apriori/FP-Growth, abstracts were converted into transactions of single-word terms. The notebook:
+\begin{enumerate}
+    \item Built a binary presence matrix from TF-IDF non-zero entries.
+    \item Kept single-word terms with document frequency between 2\% and 30\%.
+    \item Removed 45 generic words, leaving 787 candidate items.
+    \item Removed zero-variance columns, resulting in 756 items.
+    \item Represented each abstract as a set of present items.
+\end{enumerate}
+The average transaction contained 36.8 items (median 36, max 83).
+
+\subsection{Apriori vs FP-Growth}
+The same itemsets were mined with Apriori and FP-Growth at selected supports. Both returned identical itemsets, but runtime differed.
+
+\begin{table}[H]
+\centering
+\caption{Apriori vs FP-Growth runtime comparison.}
+\begin{tabular}{rrrrr}
+\toprule
+\rowcolor{headbg}\textbf{Min support} & \textbf{Itemsets} & \textbf{Apriori (s)} & \textbf{FP-Growth (s)} & \textbf{Same itemsets} \\
+\midrule
+0.10 & 37  & 0.4  & 2.1  & True \\
+0.07 & 114 & 3.8  & 8.5  & True \\
+0.05 & 232 & 28.2 & 15.0 & True \\
+0.04 & 329 & 93.4 & 23.2 & True \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\mapfig[width=0.82\textwidth]{AprioriVsFPGrowth.png}
+\caption{Apriori becomes much slower as support decreases, while FP-Growth scales better.}
+\label{fig:ap-fp}
+\end{figure}
+
+At lower supports, Apriori hit memory limits (errors around 11 GB and 4.9 GB allocation attempts in the notebook output), while FP-Growth completed.
+
+\subsection{Global Rules}
+With minimum support 0.03 and confidence threshold 0.30, the notebook generated 50 rules. All 50 had lift $>1$; 42 had lift $>2$; 26 had lift $>3$; 14 had lift $>5$.
+
+\begin{table}[H]
+\centering
+\caption{Selected global association rules.}
+\begin{tabular}{lrrr}
+\toprule
+\rowcolor{headbg}\textbf{Rule} & \textbf{Support} & \textbf{Confidence} & \textbf{Lift} \\
+\midrule
+intelligence $\rightarrow$ artificial & 0.023 & 0.745 & 20.802 \\
+truth $\rightarrow$ ground & 0.022 & 0.919 & 20.491 \\
+play $\rightarrow$ role & 0.024 & 0.689 & 17.641 \\
+llms $\rightarrow$ llm & 0.025 & 0.768 & 16.238 \\
+answer $\rightarrow$ question & 0.028 & 0.742 & 13.443 \\
+grain $\rightarrow$ fine & 0.021 & 0.924 & 12.737 \\
+policy $\rightarrow$ reinforcement & 0.025 & 0.491 & 9.137 \\
+computer $\rightarrow$ vision & 0.034 & 0.625 & 8.700 \\
+wide $\rightarrow$ range & 0.022 & 0.538 & 7.872 \\
+llm $\rightarrow$ language & 0.038 & 0.803 & 4.924 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{insight}
+Many high-lift global rules are fixed expressions or lexical variants (e.g., intelligence/artificial, llms/llm, grain/fine). They are statistically valid but not always conceptually surprising. This motivated topic-level rule mining.
+\end{insight}
+
+\subsection{Topic-Specific Rules}
+The notebook mined rules inside clusters (minimum support 0.04, confidence 0.30) and retained rules whose lift in a topic was at least 1.5 times the global lift. This produced 126 topic-specific rules across 16 topics.
+
+\begin{table}[H]
+\centering
+\caption{Representative topic-specific rules.}
+\small
+\begin{tabularx}{\textwidth}{Y l r r r}
+\toprule
+\rowcolor{headbg}\textbf{Topic} & \textbf{Rule} & \textbf{Conf.} & \textbf{Topic lift} & \textbf{Enrichment} \\
+\midrule
+Speech recognition \& MT & parallel $\rightarrow$ translation & 0.77 & 1.92 & 29.27 \\
+Adversarial attacks \& GANs & box $\rightarrow$ attack & 0.92 & 1.92 & 26.33 \\
+Graph learning \& knowledge graphs & link $\rightarrow$ prediction & 0.70 & 2.72 & 17.69 \\
+Reinforcement learning & function $\rightarrow$ reward & 0.55 & 1.55 & 16.43 \\
+Robotics \& motion control & path $\rightarrow$ planning & 0.53 & 2.53 & 13.55 \\
+Optimization/bandits/learning theory & convex $\rightarrow$ non & 0.51 & 2.05 & 12.41 \\
+Large language models & augment $\rightarrow$ retrieval & 0.66 & 5.40 & 10.65 \\
+NLP & embeddings $\rightarrow$ word & 0.72 & 2.00 & 10.79 \\
+3D vision/reconstruction & cloud $\rightarrow$ point & 0.92 & 5.13 & 5.60 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+These rules are more informative than global rules because they capture domain-specific co-occurrences.
+
+% -------------------- CHAPTER 6 --------------------
+\chapter{Evaluation}
+\section{Evaluation Strategy}
+The evaluation follows the criteria defined in business understanding. Because no single metric is sufficient for unsupervised topic discovery, we combine:
+\begin{itemize}
+    \item \textbf{Internal clustering metrics:} silhouette and Davies-Bouldin.
+    \item \textbf{External agreement metrics:} purity and ARI against arXiv categories.
+    \item \textbf{Predictive validation:} k-NN accuracy and macro-F1.
+    \item \textbf{Interpretability:} ability to name topics from top terms and representative titles.
+    \item \textbf{Rule quality:} lift/confidence and topic-level enrichment.
+\end{itemize}
+
+\section{Clustering Evaluation}
+\subsection{Internal Metrics}
+For the final K-Means model ($k=18$):
+\begin{table}[H]
+\centering
+\caption{Internal evaluation of the final K-Means model.}
+\begin{tabular}{lr}
+\toprule
+\rowcolor{headbg}\textbf{Metric} & \textbf{Value} \\
+\midrule
+Silhouette (cosine, sample 10,000) & 0.0056 \\
+Davies-Bouldin & 14.2742 \\
+Negative silhouette abstracts (\%) & 30.16 \\
+Selected $k$ & 18 \\
+Training time (working sample) & 610 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The silhouette is low in absolute terms but should be interpreted in context: TF-IDF vectors are extremely high-dimensional and sparse, and AI categories overlap. The model selection showed $k=18$ had better silhouette than nearby values $k=16$ and $k=20$, while preserving reasonable cluster sizes.
+
+\subsection{Stability Across Seeds}
+Stability was measured on the development sample by comparing K-Means runs with different random seeds using Adjusted Rand Index (ARI).
+\begin{table}[H]
+\centering
+\caption{K-Means stability (mean ARI across seeds).}
+\begin{tabular}{rr}
+\toprule
+\rowcolor{headbg}\textbf{k} & \textbf{Mean ARI between seeds} \\
+\midrule
+10 & 0.556 \\
+18 & 0.513 \\
+24 & 0.419 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This confirms the expected trade-off: larger $k$ yields finer topics but less stable partitions. The selected $k=18$ remains reasonably stable.
+
+\subsection{External Metrics}
+Using primary categories as a hidden reference:
+\begin{table}[H]
+\centering
+\caption{External clustering evaluation.}
+\begin{tabular}{lrr}
+\toprule
+\rowcolor{headbg}\textbf{Metric} & \textbf{K-Means ($k=18$)} & \textbf{Random baseline} \\
+\midrule
+Purity (8 categories) & 0.575 & 0.283 \\
+ARI (8 categories) & 0.099 & 0.000 \\
+Purity (vision/language/other) & 0.764 & 0.595 \\
+ARI (vision/language/other) & 0.066 & 0.000 \\
+Purity (any listed category) & 0.710 & N/A \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{insight}
+Purity is substantially above random, especially under coarse grouping and lenient category matching. ARI is modest because K-Means finds 18 topics while the reference has 8 noisy labels and many papers are multi-category. This is not a failure of clustering; it reflects different granularity and label overlap.
+\end{insight}
+
+\section{Most and Least Pure Topics}
+\begin{table}[H]
+\centering
+\caption{Topic purity by dominant primary/listed category.}
+\small
+\begin{tabular}{r p{4.5cm} r r l r}
+\toprule
+\rowcolor{headbg}\textbf{ID} & \textbf{Topic} & \textbf{Size} & \textbf{Primary purity} & \textbf{Dominant listed} & \textbf{Listed purity} \\
+\midrule
+5  & Image segmentation & 3085 & 87.4 & cs.CV & 96.1 \\
+9  & 3D vision/reconstruction/image quality & 7784 & 85.3 & cs.CV & 92.4 \\
+8  & Video analysis \& object detection & 4851 & 84.3 & cs.CV & 95.8 \\
+17 & Speech recognition \& machine translation & 2420 & 69.4 & cs.CL & 79.2 \\
+7  & Natural language processing & 7010 & 69.3 & cs.CL & 87.4 \\
+13 & Robotics and motion control & 4828 & 68.7 & cs.RO & 93.9 \\
+1  & Recommender systems & 1352 & 60.9 & cs.IR & 82.8 \\
+6  & Large language models & 4580 & 57.6 & cs.CL & 62.6 \\
+11 & Reinforcement learning & 4116 & 56.8 & cs.LG & 72.9 \\
+14 & Statistical learning \& HD estimation & 8892 & 54.6 & cs.LG & 67.1 \\
+4  & Deep neural network architectures & 7653 & 48.0 & cs.LG & 73.0 \\
+15 & Supervised learning/labels/domain adaptation & 6879 & 44.1 & cs.LG & 57.6 \\
+3  & Adversarial attacks \& GANs & 2697 & 43.5 & cs.LG & 64.4 \\
+2  & Graph learning \& knowledge graphs & 3114 & 43.3 & cs.LG & 69.3 \\
+12 & General AI/ML systems (generic) & 15387 & 39.4 & cs.LG & 45.3 \\
+16 & Vision-language \& multimodal models & 5711 & 36.2 & cs.CV & 55.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Topics with concrete application vocabulary (segmentation, robotics, speech) are purer. Topics with cross-category vocabulary (LLMs, multimodal, generic AI systems) are less pure, which matches reality.
+
+\section{k-NN Evaluation}
+The k-NN evaluation confirms that the representation is predictive:
+\begin{itemize}
+    \item Strict accuracy 0.646 is 2.28x the majority baseline (0.283).
+    \item Macro-F1 0.566 shows reasonable performance across imbalanced classes.
+    \item Lenient accuracy 0.775 and coarse accuracy 0.804 show that many ``errors'' are near-miss or taxonomic overlaps.
+    \item stat.ML is hardest (F1 0.255), mostly confused with cs.LG.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Selected k-NN error patterns (test set).}
+\begin{tabular}{llrr}
+\toprule
+\rowcolor{headbg}\textbf{True category} & \textbf{Predicted as} & \textbf{Count} & \textbf{\% of true class} \\
+\midrule
+cs.AI & cs.LG & 1083 & 22.1 \\
+cs.AI & cs.CV & 805 & 16.4 \\
+cs.LG & cs.AI & 741 & 15.5 \\
+cs.AI & cs.CL & 552 & 11.2 \\
+cs.CV & cs.LG & 497 & 8.8 \\
+cs.CL & cs.AI & 477 & 19.6 \\
+cs.LG & cs.CV & 432 & 9.0 \\
+stat.ML & cs.LG & 349 & 71.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Association Rule Evaluation}
+The rule mining evaluation produced:
+\begin{table}[H]
+\centering
+\caption{Association rule evaluation summary.}
+\begin{tabular}{lr}
+\toprule
+\rowcolor{headbg}\textbf{Metric} & \textbf{Value} \\
+\midrule
+Global rules (confidence $\geq 0.30$) & 50 \\
+Global rules with lift $>1$ & 50 \\
+Global rules with lift $>3$ & 26 \\
+Topic-specific rules kept & 126 \\
+Topics with at least one topic-specific rule & 16 \\
+Topics without topic-specific rule & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The global rules pass the lift criterion but include lexical/fixed phrases. Topic-specific rules are more useful for interpretation because they are enriched within a discovered topic.
+
+\section{Evaluation Against Success Criteria}
+\begin{table}[H]
+\centering
+\caption{Success criteria assessment.}
+\begin{tabularx}{\textwidth}{l Y l}
+\toprule
+\rowcolor{headbg}\textbf{Criterion} & \textbf{Evidence} & \textbf{Verdict} \\
+\midrule
+Cluster structure & $k=18$ gives stable, interpretable partition; silhouette low but better than nearby $k$ values; DB decreases with $k$. & Partially met \\
+External agreement & Purity/ARI above random; lenient purity 0.710. & Met \\
+Predictive validity & k-NN strict accuracy 0.646, macro-F1 0.566, far above majority baseline. & Met \\
+Interpretability & 17/18 clusters clearly named; 1 generic cluster (15.4\%). & Mostly met \\
+Association rules & 50 global rules lift$>1$; 126 topic-specific enriched rules. & Met \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion}
+The results support the main hypothesis: abstract text alone contains enough structure to recover meaningful AI research topics. The discovered map captures both established areas (computer vision, NLP, robotics, optimization) and emerging areas (LLMs, multimodal models). 
+
+At the same time, the evaluation exposes important limits. First, arXiv categories are not perfect ground truth; they are author-selected and multi-label. Second, TF-IDF captures lexical overlap but not deep semantic equivalence; this contributes to low silhouette and generic clusters. Third, some topics (especially LLMs/multimodal/general AI) naturally span several official categories.
+
+% -------------------- CHAPTER 7 --------------------
+\chapter{Deployment, Reproducibility, and Limitations}
+\section{Deployment Vision}
+The intended deployment is an analytical artifact for exploration, not a production-critical system. The deliverables can be used in three ways:
+\begin{enumerate}
+    \item \textbf{Topic table:} a browsable summary of topics, sizes, and keywords.
+    \item \textbf{Visual map:} a 2D projection of abstracts colored by topic.
+    \item \textbf{Reusable pipeline:} notebooks/scripts that can be rerun on newer arXiv snapshots.
+\end{enumerate}
+
+A possible extension is a lightweight dashboard where a user pastes an abstract and receives the nearest topic and similar papers.
+
+\section{Reproducibility}
+The repository includes the main elements needed for reproducibility:
+\begin{table}[H]
+\centering
+\caption{Reproducibility artifacts.}
+\begin{tabularx}{\textwidth}{lY}
+\toprule
+\rowcolor{headbg}\textbf{Artifact} & \textbf{Role} \\
+\midrule
+\texttt{Data/Maps/ArxivConfig.json} & Central configuration (paths, categories, year, sample sizes, TF-IDF parameters). \\
+\texttt{requirements.txt} & Python dependencies. \\
+\texttt{Scripts/Downloader.py} & Downloads dataset via KaggleHub. \\
+\texttt{Scripts/Style.py} & Matplotlib/CSS notebook theme setup. \\
+\texttt{Scripts/Tree.py} & Generates repository tree snapshot. \\
+\texttt{Scripts/Zipper.py} & Archives/extracts processed artifacts. \\
+Notebooks & Executable analysis steps: preprocessing, modeling, evaluation. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Recommended Execution Order}
+\begin{codebox}
+\begin{verbatim}
+1. python Scripts/Downloader.py        (or place arxiv.json manually)
+2. Run Notebooks/Pre-Processing.ipynb
+3. Run Notebooks/Modeling-KMeans.ipynb
+4. Run Notebooks/Modeling-kNN.ipynb
+5. Run Notebooks/Modeling-Apriori.ipynb
+6. Run Notebooks/Evaluation.ipynb
+\end{verbatim}
+\end{codebox}
+
+\section{Repository Structure}
+The cleaned repository structure (excluding \texttt{.git}) is summarized below:
+\begin{codebox}
+\begin{verbatim}
+Mapline/
+|-- Dashboard/
+|-- Data/
+|   |-- Maps/ (config, vocab, stats, top terms, stopwords)
+|   |-- Processed/ (matrices, vectorizer, zip)
+|   `-- Raw/ (arxiv.json, README)
+|-- Notebooks/
+|   |-- Pre-Processing.ipynb
+|   |-- Modeling-KMeans.ipynb
+|   |-- Modeling-kNN.ipynb
+|   |-- Modeling-Apriori.ipynb
+|   |-- Evaluation.ipynb
+|   `-- Themes/
+|-- Plan/ (business understanding, plan, phase docs)
+|-- Scripts/ (Downloader, Style, Tree, Zipper)
+|-- Skills/ (design/documentation/syntax skills)
+|-- requirements.txt
+`-- README.md
+\end{verbatim}
+\end{codebox}
+
+\section{Limitations}
+\begin{enumerate}
+    \item \textbf{Label noise and overlap:} arXiv categories are author-assigned and multi-label; primary-category assignment is alphabetical among target categories.
+    \item \textbf{Lexical representation:} TF-IDF does not capture semantic paraphrases as well as embeddings.
+    \item \textbf{High-dimensional sparsity:} causes low absolute silhouette and distance concentration.
+    \item \textbf{Generic cluster:} one large cluster (15.4\%) remained generic (``General AI and ML systems'').
+    \item \textbf{Global rules can be trivial:} high-lift lexical pairs (e.g., llm/llms) are not conceptually novel.
+    \item \textbf{Temporal approximation:} \texttt{update\_\allowbreak{}date} is not always first publication date; 2026 is snapshot-dependent.
+    \item \textbf{No dashboard deployment:} the dashboard folder exists but the app is currently a placeholder.
+\end{enumerate}
+
+\section{Ethical and Practical Considerations}
+The project uses public research metadata and does not process personal sensitive data. However, topic labels are statistical interpretations and should not be treated as official taxonomy. Any deployment should clearly communicate uncertainty, category overlap, and the snapshot date.
+
+% -------------------- CHAPTER 8 --------------------
+\chapter{Conclusion and Future Work}
+\section{Conclusion}
+Mapline shows that a classical data mining pipeline can extract a meaningful map of AI research from arXiv abstracts. Starting from a 5.7 GB raw metadata file, we built a clean, reproducible corpus and transformed abstracts into TF-IDF vectors. K-Means discovered 18 interpretable topics; k-NN validated that the text representation carries strong category signal; and Apriori/FP-Growth uncovered frequent term associations.
+
+The most important findings are:
+\begin{itemize}
+    \item Abstract text is sufficient to recover coherent topic structure.
+    \item The AI landscape in the sample shifts strongly toward LLM and multimodal research.
+    \item Validation against noisy arXiv labels must be interpreted carefully; lenient and coarse metrics are informative.
+    \item FP-Growth is the practical choice for lower-support rule mining in this setting.
+\end{itemize}
+
+\section{Future Work}
+Several extensions would strengthen Mapline:
+\begin{enumerate}
+    \item \textbf{Richer representations:} add LSA/SVD or sentence embeddings and compare with TF-IDF.
+    \item \textbf{Better clustering:} try HDBSCAN on reduced embeddings, hierarchical topic trees, or consensus clustering.
+    \item \textbf{Topic quality metrics:} compute coherence (NPMI/UMass) and human-label agreement.
+    \item \textbf{Temporal mining:} compute emerging/fading patterns by time window with growth-rate tests.
+    \item \textbf{Interactive dashboard:} implement the Streamlit/Plotly app for topic browsing and nearest-neighbor search.
+    \item \textbf{Multi-label handling:} evaluate with true multi-label metrics rather than a single primary category.
+    \item \textbf{Rule filtering:} remove lexical variants and fixed phrases more aggressively for higher semantic value.
+\end{enumerate}
+
+\section{Final Remarks}
+The project meets its core educational and analytical goal: it applies data mining methods end-to-end on a real large-scale text dataset, produces interpretable results, and critically evaluates them. The resulting map is not perfect, but it is useful, explainable, and reproducible --- a solid foundation for a more advanced research-landscape mining system.
+
+% -------------------- REFERENCES --------------------
+\clearpage
+\addcontentsline{toc}{chapter}{Bibliography}
+\markboth{Bibliography}{}
+\begin{thebibliography}{99}
+
+\bibitem{arxiv}
+Cornell University. \textit{arXiv Dataset}. Kaggle. \url{https://www.kaggle.com/datasets/Cornell-University/arxiv}.
+
+\bibitem{scikit}
+F. Pedregosa et al. \textit{Scikit-learn: Machine Learning in Python}. JMLR 12, pp. 2825--2830, 2011.
+
+\bibitem{tfidf}
+G. Salton and C. Buckley. \textit{Term-weighting approaches in automatic text retrieval}. Information Processing \& Management, 24(5), 513--523, 1988.
+
+\bibitem{kmeans}
+J. MacQueen. \textit{Some Methods for Classification and Analysis of Multivariate Observations}. Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability, 1967.
+
+\bibitem{silhouette}
+P. J. Rousseeuw. \textit{Silhouettes: A graphical aid to the interpretation and validation of cluster analysis}. Journal of Computational and Applied Mathematics, 20, 53--65, 1987.
+
+\bibitem{daviesbouldin}
+D. L. Davies and D. W. Bouldin. \textit{A Cluster Separation Measure}. IEEE TPAMI, 1(2), 224--227, 1979.
+
+\bibitem{ari}
+L. Hubert and P. Arabie. \textit{Comparing partitions}. Journal of Classification, 2(1), 193--218, 1985.
+
+\bibitem{apriori}
+R. Agrawal and R. Srikant. \textit{Fast Algorithms for Mining Association Rules}. VLDB, 1994.
+
+\bibitem{fpgrowth}
+J. Han, J. Pei, and Y. Yin. \textit{Mining Frequent Patterns without Candidate Generation}. SIGMOD, 2000.
+
+\bibitem{mlxtend}
+S. Raschka. \textit{MLxtend: Providing machine learning and data science utilities and extensions to Python's scientific computing stack}. JOSS, 3(24), 638, 2018.
+
+\bibitem{crispdm}
+P. Chapman et al. \textit{CRISP-DM 1.0: Step-by-step data mining guide}. SPSS, 2000.
+
+\bibitem{mapline}
+A. Ibn Mhand and W. Ben Zhir. \textit{Mapline Project Repository}. GitHub, 2026. \url{https://github.com/Hvllvix/Mapline}.
+
+\end{thebibliography}
+
+% -------------------- APPENDICES --------------------
+\appendix
+\chapter{Project Configuration}
+\section{ArxivConfig.json}
+\begin{codebox}
+\begin{verbatim}
+{
+  "raw": "../Mapline/Data/Raw/arxiv.json",
+  "processed": "../Mapline/Data/Processed",
+  "maps": "../Mapline/Data/Maps",
+  "target": ["cs.AI","cs.CL","cs.CV","cs.IR","cs.LG","cs.NE","cs.RO","stat.ML"],
+  "year": 2016,
+  "development": 20000,
+  "working": 100000,
+  "floor": 20,
+  "ceilling": 0.4,
+  "ngrams": [1,3],
+  "random_state": 205
+}
+\end{verbatim}
+\end{codebox}
+
+\section{Category Mapping}
+\begin{codebox}
+\begin{verbatim}
+{
+  "cs.AI": 0, "cs.CL": 1, "cs.CV": 2, "cs.IR": 3,
+  "cs.LG": 4, "cs.NE": 5, "cs.RO": 6, "stat.ML": 7
+}
+\end{verbatim}
+\end{codebox}
+
+\chapter{Additional Result Tables}
+\section{Full K Selection Table}
+\begin{table}[H]
+\centering
+\caption{Full K selection table (development sample).}
+\begin{tabular}{rrrrrr}
+\toprule
+\rowcolor{headbg}\textbf{k} & \textbf{Inertia} & \textbf{Silhouette} & \textbf{Davies-Bouldin} & \textbf{Min cluster} & \textbf{Max cluster} \\
+\midrule
+4  & 19535.04 & 0.0041 & 17.94 & 2645 & 8232 \\
+6  & 19494.90 & 0.0042 & 17.40 & 1923 & 5501 \\
+8  & 19464.17 & 0.0045 & 16.25 & 1694 & 3875 \\
+10 & 19439.68 & 0.0045 & 15.59 & 463 & 3173 \\
+12 & 19414.54 & 0.0046 & 14.88 & 712 & 2691 \\
+14 & 19395.66 & 0.0048 & 14.47 & 321 & 3121 \\
+16 & 19369.71 & 0.0046 & 13.84 & 437 & 2875 \\
+18 & 19354.01 & 0.0053 & 13.76 & 440 & 1927 \\
+20 & 19335.04 & 0.0047 & 13.08 & 282 & 3014 \\
+22 & 19319.94 & 0.0055 & 13.42 & 134 & 2525 \\
+24 & 19302.08 & 0.0060 & 12.69 & 132 & 1724 \\
+26 & 19285.05 & 0.0058 & 12.60 & 148 & 2080 \\
+28 & 19271.11 & 0.0061 & 12.44 & 134 & 1906 \\
+30 & 19261.40 & 0.0059 & 12.09 & 132 & 1455 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{k-NN Validation Sweep}
+\begin{table}[H]
+\centering
+\caption{k-NN weighted cosine/Jaccard validation scores.}
+\begin{tabular}{rrrrr}
+\toprule
+\rowcolor{headbg}\textbf{k} & \textbf{Acc. cosine} & \textbf{Macro-F1 cosine} & \textbf{Acc. Jaccard} & \textbf{Macro-F1 Jaccard} \\
+\midrule
+1  & 0.561 & 0.481 & 0.553 & 0.479 \\
+3  & 0.596 & 0.513 & 0.596 & 0.516 \\
+5  & 0.623 & 0.538 & 0.622 & 0.537 \\
+7  & 0.637 & 0.546 & 0.636 & 0.553 \\
+10 & 0.646 & 0.556 & 0.645 & 0.553 \\
+15 & 0.656 & 0.555 & 0.654 & 0.548 \\
+20 & 0.657 & 0.552 & 0.655 & 0.550 \\
+30 & 0.662 & 0.551 & 0.657 & 0.534 \\
+50 & 0.664 & 0.543 & 0.656 & 0.520 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Global Association Rules (Top 20)}
+\begin{table}[H]
+\centering
+\caption{Top 20 global association rules by lift.}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\rowcolor{headbg}\textbf{Rule} & \textbf{Support} & \textbf{Confidence} & \textbf{Lift} \\
+\midrule
+intelligence $\rightarrow$ artificial & 0.023 & 0.745 & 20.802 \\
+truth $\rightarrow$ ground & 0.022 & 0.919 & 20.491 \\
+play $\rightarrow$ role & 0.024 & 0.689 & 17.641 \\
+llms $\rightarrow$ llm & 0.025 & 0.768 & 16.238 \\
+answer $\rightarrow$ question & 0.028 & 0.742 & 13.443 \\
+grain $\rightarrow$ fine & 0.021 & 0.924 & 12.737 \\
+tune $\rightarrow$ fine & 0.035 & 0.675 & 9.299 \\
+policy $\rightarrow$ reinforcement & 0.025 & 0.491 & 9.137 \\
+computer $\rightarrow$ vision & 0.034 & 0.625 & 8.700 \\
+cnn $\rightarrow$ convolutional & 0.024 & 0.634 & 8.360 \\
+wide $\rightarrow$ range & 0.022 & 0.538 & 7.872 \\
+global $\rightarrow$ local & 0.024 & 0.438 & 6.379 \\
+llms $\rightarrow$ language & 0.032 & 0.966 & 5.919 \\
+llm,llms $\rightarrow$ language & 0.025 & 0.964 & 5.911 \\
+detect $\rightarrow$ detection & 0.027 & 0.509 & 4.981 \\
+llm $\rightarrow$ language & 0.038 & 0.803 & 4.924 \\
+processing $\rightarrow$ natural & 0.020 & 0.356 & 4.782 \\
+estimation $\rightarrow$ estimate & 0.024 & 0.356 & 4.449 \\
+open $\rightarrow$ source & 0.027 & 0.387 & 4.325 \\
+mechanism $\rightarrow$ attention & 0.023 & 0.330 & 3.878 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Reproducibility Checklist}
+\section{Environment}
+\begin{itemize}
+    \item Python 3.10+ (tested in a Python 3.14 environment for report generation).
+    \item Install dependencies: \texttt{pip install -r requirements.txt}.
+    \item NLTK resources: \texttt{punkt}, \texttt{punkt\_\allowbreak{}tab}, \texttt{stopwords}, \texttt{wordnet}, \texttt{omw-1.4}, \texttt{averaged\_\allowbreak{}perceptron\_\allowbreak{}tagger\_\allowbreak{}eng}.
+\end{itemize}
+
+\section{Data Placement}
+Place \texttt{arxiv.json} in \texttt{Data/Raw/}. The file is not tracked by Git due to size.
+
+\section{Execution Notes}
+\begin{itemize}
+    \item Run preprocessing before modeling notebooks.
+    \item The K-Means notebook can take several minutes for the full $k$ sweep and final fit.
+    \item The k-NN notebook computes nearest neighbors by matrix multiplication in blocks.
+    \item The Apriori notebook intentionally demonstrates memory limits; FP-Growth is the scalable path.
+    \item Evaluation notebook expects saved model/result CSVs from previous notebooks.
+\end{itemize}
+
+\chapter{Glossary}
+\begin{description}[leftmargin=3.6cm,labelwidth=3.2cm,labelsep=0.4cm,font=\sffamily\bfseries\color{navy},itemsep=4pt]
+    \item[ARI] Adjusted Rand Index; agreement between two partitions adjusted for chance.
+    \item[Apriori] Frequent itemset mining algorithm using candidate generation.
+    \item[CRISP-DM] Cross-Industry Standard Process for Data Mining.
+    \item[Davies-Bouldin] Clustering index; lower means better-separated clusters.
+    \item[FP-Growth] Frequent Pattern Growth; mines frequent itemsets without candidate generation.
+    \item[K-Means] Partitioning clustering algorithm minimizing within-cluster squared distance.
+    \item[k-NN] k-Nearest Neighbors; predicts label from nearest training examples.
+    \item[Lift] Association-rule metric: $P(A\cap B)/(P(A)P(B))$.
+    \item[Macro-F1] Unweighted mean of per-class F1 scores.
+    \item[Purity] Fraction of cluster members belonging to dominant reference class.
+    \item[Silhouette] Measure of how similar an object is to its own cluster vs. others.
+    \item[TF-IDF] Term Frequency-Inverse Document Frequency weighting scheme.
+\end{description}
+
+\end{document}

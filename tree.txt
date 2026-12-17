@@ -12,16 +12,12 @@ Mapline/
 │   │   ├── Stopwords.json
 │   │   └── TopTerms.json
 │   ├── Processed
-│   │   ├── CleanDevelopment.csv
-│   │   ├── CleanWorking.csv
 │   │   ├── DevelopmentMatrix.npz
-│   │   ├── Processed.zip
 │   │   ├── Vectorizer.joblib
 │   │   └── WorkingMatrix.npz
-│   ├── Raw
-│   │   ├── arxiv.json
-│   │   └── README.md
-│   └── Maps.zip
+│   └── Raw
+│       ├── arxiv.json
+│       └── README.md
 ├── Models
 │   └── .gitkeep
 ├── Notebooks
@@ -29,8 +25,11 @@ Mapline/
 │   │   ├── Dark.mplstyle
 │   │   └── Light.mplstyle
 │   ├── Evaluation.ipynb
-│   ├── Modeling.ipynb
-│   └── Pre-Processing.ipynb
+│   ├── Modeling_Apriori.ipynb
+│   ├── Modeling_Distances_KMeans.ipynb
+│   ├── Modeling_kNN.ipynb
+│   ├── Pre-Processing.ipynb
+│   └── test.ipynb
 ├── Plan
 │   ├── BusinessUnderstanding.md
 │   ├── Evaluation.md

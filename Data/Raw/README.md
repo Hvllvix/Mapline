@@ -24,7 +24,7 @@ Or download it manually from https://www.kaggle.com/datasets/Cornell-University/
 
 ## How it is used
 
-`Notebooks/Pre_Processing.ipynb` reads it through `ArxivConfig['raw']`:
+`Notebooks/Pre-Processing.ipynb` reads it through `ArxivConfig['raw']`:
 
 ```python
 'raw' : '../Data/Raw/arxiv.json'

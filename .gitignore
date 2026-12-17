@@ -225,3 +225,13 @@ Data/Processed/*
 !Data/Processed/DevelopmentMatrix.npz
 !Data/Processed/WorkingMatrix.npz
 Data/Raw/arxiv.json
+
+# Report
+Report/*
+!Report/*.tex
+!Report/*.pdf
+
+# Unfinished notebooks
+Notebooks/Modeling-kNN.ipynb
+Notebooks/Modeling-KMeans.ipynb
+Notebooks/Modeling-Apriori.ipynb

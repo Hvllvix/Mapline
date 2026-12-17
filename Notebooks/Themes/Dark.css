@@ -1,0 +1,32 @@
+body { color : #FFFFFF ; background : #22272E ; }
+p, li { color : #FFFFFF ; font-size : 14px ; line-height : 1.6 ; }
+h1, h2, h3, h4 { color : #FFFFFF ; }
+h2 { border-bottom : 1px solid #444C56 ; padding-bottom : 6px ; }
+a { color : #62C1FE ; }
+code { color : #F4583E ; background : #1E2228 ; padding : 1px 4px ; border-radius : 3px ; }
+
+.titlebox { padding : 40px 0 30px 0 ; border-bottom : 1px solid #444C56 ; margin-bottom : 30px ; }
+.titlebox .meta { color : #FFFFFF ; font-size : 12px ; letter-spacing : 4px ; text-transform : uppercase ; margin : 0 ; }
+.titlebox .title { color : #FFFFFF ; font-size : 44px ; font-weight : 300 ; letter-spacing : 1px ; margin : 10px 0 6px 0 ; }
+.titlebox .subtitle { color : #FFFFFF ; font-size : 17px ; font-weight : 300 ; margin : 0 ; }
+.titlebox .course { color : #F4583E ; font-size : 14px ; letter-spacing : 1px ; margin : 24px 0 0 0 ; }
+.titlebox .owner { color : #FFFFFF ; font-size : 13px ; margin : 6px 0 0 0 ; }
+
+.stepbox { margin-top : 36px ; padding-left : 14px ; border-left : 2px solid #F4583E ; }
+.stepbox .step { color : #F4583E ; font-size : 12px ; letter-spacing : 3px ; text-transform : uppercase ; margin : 0 ; }
+.stepbox .steptitle { color : #FFFFFF ; font-size : 18px ; font-weight : 400 ; margin : 4px 0 6px 0 ; }
+.stepbox .stepdesc { color : #FFFFFF ; font-size : 14px ; margin : 0 ; }
+
+.interpretation { margin : 16px 0 ; padding : 14px 18px ; background : rgba(244, 88, 62, 0.08) ; border-radius : 4px ; }
+.interpretation .step { color : #F4583E ; font-size : 12px ; letter-spacing : 3px ; text-transform : uppercase ; margin : 0 0 6px 0 ; }
+.interpretation p { color : #FFFFFF ; font-size : 15px ; line-height : 1.7 ; margin : 0 0 12px 0 ; }
+.interpretation p:last-child { margin-bottom : 0 ; }
+
+.note { margin : 16px 0 ; padding : 14px 18px ; border : 1px solid #444C56 ; border-radius : 4px ; }
+.note .step { color : #FFFFFF ; font-size : 12px ; letter-spacing : 3px ; text-transform : uppercase ; margin : 0 0 6px 0 ; }
+.note p { color : #FFFFFF ; font-size : 14px ; line-height : 1.6 ; margin : 0 ; }
+
+.dataframe { border : 1px solid #444C56 ; }
+.dataframe thead th { background : #2D333B ; color : #FFFFFF ; border-color : #444C56 ; }
+.dataframe tbody td { background : #22272E ; color : #FFFFFF ; border-color : #444C56 ; }
+.dataframe tbody tr th { color : #FFFFFF ; background : #2D333B ; }
