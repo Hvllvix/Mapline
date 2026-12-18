@@ -219,14 +219,22 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Dataset
+# Data
 Data/Processed/*
 !Data/Processed/Vectorizer.joblib
 !Data/Processed/DevelopmentMatrix.npz
 !Data/Processed/WorkingMatrix.npz
 Data/Raw/arxiv.json
+Data/Zipped
 
 # Report
 Report/*
+!Report/EvaluationResults.json
 !Report/*.tex
 !Report/*.pdf
+
+# Model Artifacts
+Models/KNN
+Models/KMeans
+Models/Apriori
+!Models/Zipped/Models.zip
