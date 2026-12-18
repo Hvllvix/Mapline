@@ -12,32 +12,102 @@ Mapline/
 │   │   ├── Stopwords.json
 │   │   └── TopTerms.json
 │   ├── Processed
+│   │   ├── CleanDevelopment.csv
+│   │   ├── CleanWorking.csv
 │   │   ├── DevelopmentMatrix.npz
 │   │   ├── Vectorizer.joblib
 │   │   └── WorkingMatrix.npz
-│   └── Raw
-│       ├── arxiv.json
-│       └── README.md
+│   ├── Raw
+│   │   ├── arxiv.json
+│   │   └── README.md
+│   └── Zipped
+│       └── Data.zip
 ├── Models
-│   └── .gitkeep
+│   ├── Apriori
+│   │   ├── Artifacts
+│   │   │   ├── AprioriArtifactVersion.txt
+│   │   │   ├── GlobalRules.csv
+│   │   │   ├── KMeansLabels.csv
+│   │   │   ├── TopicRules.csv
+│   │   │   └── TopicTable.csv
+│   │   ├── Comparison-48826d8a411a-Max3-e2763d398f99d860.joblib
+│   │   ├── Filtered-48826d8a411a-e2763d398f99d860.joblib
+│   │   ├── GlobalRules-48826d8a411a-e2763d398f99d860.joblib
+│   │   ├── Itemsets-48826d8a411a-Max3-e2763d398f99d860.joblib
+│   │   ├── Sweep-48826d8a411a-Max3-e2763d398f99d860.joblib
+│   │   ├── TopicBasket-48826d8a411a-e2763d398f99d860.joblib
+│   │   ├── TopicRules-48826d8a411a-e2763d398f99d860.joblib
+│   │   └── Transactions-48826d8a411a-e2763d398f99d860.joblib
+│   ├── KMeans
+│   │   ├── Artifacts
+│   │   │   ├── KMeansArtifactVersion.txt
+│   │   │   ├── KMeansFinal.joblib
+│   │   │   ├── KMeansLabels.csv
+│   │   │   ├── KMeansSelection.csv
+│   │   │   └── TopicTable.csv
+│   │   ├── Diagnostics-822eb6140512424c.joblib
+│   │   ├── DistanceCorrelation2000-822eb6140512424c.joblib
+│   │   ├── Distances2000-822eb6140512424c.joblib
+│   │   ├── Final-822eb6140512424c.joblib
+│   │   ├── Map10000P40-822eb6140512424c.joblib
+│   │   ├── Selection-822eb6140512424c.joblib
+│   │   └── Stability-822eb6140512424c.joblib
+│   ├── KNN
+│   │   ├── Artifacts
+│   │   │   ├── KNNArtifactVersion.txt
+│   │   │   ├── KNNReport.csv
+│   │   │   ├── KNNScores.csv
+│   │   │   └── KNNTestPredictions.csv
+│   │   ├── TestCosine10-17a9b3d39a9d7b60.joblib
+│   │   ├── ValidationCosine50-17a9b3d39a9d7b60.joblib
+│   │   └── ValidationJaccard50-17a9b3d39a9d7b60.joblib
+│   └── Zipped
+│       └── Models.zip
 ├── Notebooks
 │   ├── Themes
+│   │   ├── Dark.css
 │   │   ├── Dark.mplstyle
+│   │   ├── Light.css
 │   │   └── Light.mplstyle
 │   ├── Evaluation.ipynb
-│   ├── Modeling_Apriori.ipynb
-│   ├── Modeling_Distances_KMeans.ipynb
-│   ├── Modeling_kNN.ipynb
-│   ├── Pre-Processing.ipynb
-│   └── test.ipynb
+│   ├── Modeling-Apriori.ipynb
+│   ├── Modeling-KMeans.ipynb
+│   ├── Modeling-kNN.ipynb
+│   └── Pre-Processing.ipynb
 ├── Plan
 │   ├── BusinessUnderstanding.md
 │   ├── Evaluation.md
 │   ├── MaplinePlan.md
 │   ├── Modeling.md
 │   └── PreProcessing.md
+├── Report
+│   ├── figures
+│   │   ├── AprioriVsFPGrowth.png
+│   │   ├── CategoryDistribution.png
+│   │   ├── ClusterSilhouette.png
+│   │   ├── ClusterSizes.png
+│   │   ├── KNNConfusionMatrix.png
+│   │   ├── KNNKSweep.png
+│   │   ├── KSelection.png
+│   │   ├── MatrixStats.png
+│   │   ├── pipeline.png
+│   │   ├── TopicEvolution.png
+│   │   ├── TopTermsByCategory.png
+│   │   ├── TopTermsOverall.png
+│   │   └── YearDistribution.png
+│   ├── EvaluationResults.json
+│   ├── MaplineReport.aux
+│   ├── MaplineReport.lof
+│   ├── MaplineReport.log
+│   ├── MaplineReport.lot
+│   ├── MaplineReport.out
+│   ├── MaplineReport.pdf
+│   ├── MaplineReport.tex
+│   ├── MaplineReport.toc
+│   └── SuccessCriteria.csv
 ├── Scripts
 │   ├── Downloader.py
+│   ├── Style.py
 │   ├── Tree.py
 │   └── Zipper.py
 ├── Skills
@@ -45,8 +115,11 @@ Mapline/
 │   │   └── SKILL.md
 │   ├── Documentation
 │   │   └── SKILL.md
+│   ├── Notebooks
+│   │   └── SKILL.md
 │   └── Syntax
 │       └── SKILL.md
+├── .env
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
