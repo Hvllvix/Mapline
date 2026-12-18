@@ -237,4 +237,3 @@ Report/*
 Models/KNN
 Models/KMeans
 Models/Apriori
-!Models/Zipped/Models.zip
