@@ -229,9 +229,23 @@ Data/Zipped
 
 # Report
 Report/*
+!Report/README.md
+!Report/ReportPrompt.md
 !Report/EvaluationResults.json
-!Report/MaplinReport.pdf
-!Report/MaplinReport.tex
+!Report/build_assets.py
+!Report/references.bib
+!Report/numbers.tex
+!Report/MaplineReport.tex
+!Report/MaplineReport.pdf
+
+!Report/sections/
+!Report/sections/*.tex
+
+!Report/tables/
+!Report/tables/*.tex
+
+!Report/Figures/
+!Report/Figures/*.png
 
 # Model Artifacts
 Models/KNN
