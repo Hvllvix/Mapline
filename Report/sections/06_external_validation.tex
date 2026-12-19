@@ -1,0 +1,39 @@
+\chapter{External validation against official categories}
+\label{ch:external}
+
+This chapter compares the unsupervised topics with official arXiv categories. The comparison tests whether lexical clusters recover the human taxonomy, and it also reveals where the taxonomy is too coarse or where papers genuinely belong to several areas.
+
+\section{Agreement scores}
+\ref{tab:external_scores} reports the external agreement metrics. Purity on eight primary categories is \nKMPurityPrimary{} (\nKMPurityPrimaryPct{}\%), compared with a random baseline of \nKMRandomPurityEight{} (\nKMRandomPurityEightPct{}\%). The adjusted Rand index is \nKMARIEight{}, above the random baseline \nKMRandomARIEight{}. When categories are grouped into broader families (vision, language, other), purity rises to \nKMPurityGrouped{} (\nKMPurityGroupedPct{}\%) and ARI is \nKMARIGrouped{}. The most generous measure, purity when any listed category is accepted, is \nKMPurityListed{} (\nKMPurityListedPct{}\%).
+
+\begin{table}[!htbp]
+\centering
+\caption{External agreement between K-means clusters and official arXiv categories. Higher purity and ARI indicate stronger agreement.}
+\label{tab:external_scores}
+\input{tables/external_scores.tex}
+\end{table}
+
+The pattern is informative. Purity is substantially above random, which means clusters are not arbitrary. ARI is modest because ARI penalises mismatches in pairwise assignments: a fine-grained topic can be lexically coherent while still splitting or merging official categories. The grouped-category result confirms that much of the recoverable structure is at the level of broad research areas.
+
+\safefigure[width=\textwidth,height=0.32\textheight,keepaspectratio]{figures/EvalAgreement.png}{External agreement scores for K-means compared with random baselines. The strongest score is purity under the broad grouped taxonomy; ARI is lower because the discovered topics are finer than the official labels.}{fig:eval_agreement}
+
+\safefigure[width=\textwidth,height=0.34\textheight,keepaspectratio]{figures/TopicComposition.png}{Official category composition inside each discovered topic. Topics aligned with a clear application area (CV, CL, RO, IR) are purer, while method-centric topics span cs.AI, cs.LG, and stat.ML.}{fig:topic_composition}
+
+\section{Per-topic purity}
+\ref{tab:topic_purity} gives purity for every topic. The highest primary-category purities are for Image segmentation (87.4\%), 3D vision, reconstruction and image quality (85.3\%), and Video analysis and object detection (84.2\%). The lowest are for Vision-language and multimodal models (36.2\%) and General AI and ML systems (39.4\%). The listed-category purity is higher for almost every topic, showing that multi-label papers explain part of the apparent disagreement.
+
+\begin{table}[!htbp]
+\centering
+\caption{Per-topic purity under primary and listed category definitions. Topics are sorted by the saved report order.}
+\label{tab:topic_purity}
+\input{tables/topic_purity.tex}
+\end{table}
+
+\safefigure[width=\textwidth,height=0.32\textheight,keepaspectratio]{figures/topic_purity_comparison.png}{Primary-category purity and any-listed-category purity by topic. The gap is largest for cross-domain topics (LLMs, multimodal, generic AI/ML), confirming that multi-label papers drive much of the apparent mismatch.}{fig:topic_purity_comparison}
+
+\section{Why topics disagree with official categories}
+Disagreement has three causes. First, arXiv categories are author-assigned and multi-label, while K-means assigns one cluster. Second, some official categories are lexically broad: cs.AI and cs.LG contain many methods and applications. Third, some discovered topics are methodological rather than administrative. For example, Large language models is dominated by cs.AI as a primary category but has cs.CL as its dominant listed category; this is plausible because LLM papers cross the AI and CL boundary. Similarly, Reinforcement learning mixes cs.AI and cs.LG because the method is used across both communities.
+
+The disagreement is therefore not only an error. It also shows that the official taxonomy and the lexical landscape are related but not identical.
+
+\takeaway{K-means recovers real category structure, especially for vision, language, robotics, and recommendation. Its main limitation is not random clustering but the mismatch between one lexical topic per abstract and multi-label, overlapping official categories.}

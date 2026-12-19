@@ -2,209 +2,182 @@
 
 Discovering research topics in AI papers from arXiv abstracts.
 
-Mapline is a data mining project that turns AI paper abstracts into a readable map of research topics. It uses the text of abstracts to discover topics, measure how close they are, find terms that appear together, and check whether the discovered structure matches the official arXiv categories.
+Mapline is a data mining project that turns AI paper abstracts into a readable map of research topics. It represents abstracts as TF-IDF vectors, groups similar papers with K-means, validates the structure with k-NN classification, and mines recurring term combinations with association rules. The goal is practical: give a newcomer a structured view of the AI research landscape without reading thousands of papers.
 
-The core idea is simple: papers about the same topic use similar vocabulary. By representing abstracts as TF-IDF vectors, the project can group papers, name topics from their characteristic terms, and evaluate the result with transparent metrics.
+## Highlights
 
-## Project goals
+- End-to-end CRISP-DM workflow, from raw arXiv metadata to evaluated topic outputs.
+- Reproducible notebook pipeline with saved artifacts for expensive steps.
+- Topic discovery with 18 named clusters built from 99,989 cleaned abstracts.
+- Validation from multiple angles: internal clustering quality, agreement with arXiv categories, and k-NN recovery of categories.
+- Association rule mining (Apriori/FP-Growth workflow) for global and topic-specific term patterns.
+- Shared theme system for notebook plots and styled markdown outputs.
 
-| Business question | Data mining task | Method | Main output |
-|---|---|---|---|
-| How do we make text usable by an algorithm? | Represent each abstract as a numerical vector | Preprocessing + TF-IDF | Sparse document term matrix |
-| Which abstracts are similar? | Measure similarity between documents | Cosine, Euclidean, Jaccard | Distance choice and comparison |
-| Which topics exist, and how large are they? | Group abstracts without labels | K-means with k selection | Clusters and topic sizes |
-| Which words define each topic? | Extract characteristic terms per cluster | Top terms from cluster centers | Topic names and descriptions |
-| How are topics related, and how do they evolve? | Compare topics across space and time | Center similarity, SVD map, yearly shares | Topic map and trends |
-| Which terms appear together? | Mine frequent word combinations | Apriori and FP-Growth | Association rules |
-| Can text recover a paper's field? | Predict category from nearest neighbours | k-NN with cosine similarity | Accuracy, macro-F1, confusion matrix |
-| Is the discovery correct? | Compare clusters with official categories | Purity, ARI, silhouette, Davies-Bouldin | Quality assessment |
+## Research Questions
+
+- **Business question**: How do we make text usable by an algorithm:; **Data mining task**: Represent each abstract as a numerical vector; **Method**: Preprocessing + TF-IDF; **Main output**: Sparse document-term matrix
+- **Business question**: Which abstracts are similar:; **Data mining task**: Measure similarity between documents; **Method**: Cosine, Euclidean, Jaccard; **Main output**: Distance choice and comparison
+- **Business question**: Which topics exist, and how large are they:; **Data mining task**: Group abstracts without labels; **Method**: K-means with k selection; **Main output**: Clusters and topic sizes
+- **Business question**: Which words define each topic:; **Data mining task**: Extract characteristic terms per cluster; **Method**: Top terms from cluster centers; **Main output**: Topic names and descriptions
+- **Business question**: How are topics related:; **Data mining task**: Compare topics across the vector space; **Method**: Center similarity and 2D SVD map; **Main output**: Topic map and proximity view
+- **Business question**: Which terms appear together:; **Data mining task**: Mine frequent word combinations; **Method**: Apriori and FP-Growth; **Main output**: Association rules
+- **Business question**: Can text recover a paper's field:; **Data mining task**: Predict category from nearest neighbors; **Method**: k-NN with cosine similarity; **Main output**: Accuracy, macro-F1, confusion matrix
+- **Business question**: Is the discovery correct:; **Data mining task**: Compare clusters with official categories; **Method**: Purity, ARI, silhouette, Davies-Bouldin; **Main output**: Quality assessment
 
 ## Data
 
-- Source: arXiv metadata dataset (Cornell University / Kaggle snapshot), stored locally as `Data/Raw/arxiv.json`.
+- Source: Cornell University arXiv metadata snapshot (Kaggle), stored locally as `Data/Raw/arxiv.json`.
 - Fields used: `title`, `abstract`, `categories`, `update_date`.
-- Target categories: `cs.AI`, `cs.LG`, `cs.CL`, `cs.CV`, `cs.NE`, `cs.RO`, `cs.IR`, `stat.ML`.
+- Target categories: `cs.AI`, `cs.CL`, `cs.CV`, `cs.IR`, `cs.LG`, `cs.NE`, `cs.RO`, `stat.ML`.
 - Time window: 2016 to 2026 (based on `update_date`).
-- Samples:
-  - Working sample: about 100,000 abstracts balanced by year (final models).
-  - Development sample: 20,000 abstracts (fast exploration and parameter selection).
+- Filtered corpus: 667,858 papers matching the target scope; 667,723 remaining after removing 135 exact duplicate abstracts.
+- Working sample: 99,990 abstracts balanced by year (9,090 per year), used for final models.
+- Development sample: 20,000 abstracts, used for fast exploration and parameter selection.
 
-The raw dataset and generated large files are not meant to be committed to Git. The notebooks and scripts reproduce the processed artifacts.
+The raw dataset and large generated files are not committed to Git. The notebooks and scripts reproduce the processed artifacts.
 
-## Repository structure
+## Notebook Pipeline
+
+Run the notebooks in this order:
+
+1. `Notebooks/Pre-Processing.ipynb`
+   Loads raw JSON, filters by category and year, removes duplicates, cleans and lemmatizes text, builds working/development samples, fits TF-IDF, and saves matrices/maps.
+2. `Notebooks/Modeling-KMeans.ipynb`
+   Compares distances, selects `k`, fits the final K-means model, and produces topic labels, topic tables, similarity views, and a 2D topic map.
+3. `Notebooks/Modeling-kNN.ipynb`
+   Splits the working sample, selects `k` on validation, evaluates on test, and saves prediction/score artifacts.
+4. `Notebooks/Modeling-Apriori.ipynb`
+   Builds transactions from TF-IDF features, mines frequent itemsets and association rules, and saves global and topic-specific rules.
+5. `Notebooks/Evaluation.ipynb`
+   Consolidates saved outputs, reports quality metrics, and checks results against the project criteria.
+
+Detailed notebook notes: [Notebooks/README.md](Notebooks/README.md)
+
+## Repository Guide
 
 ```text
 Mapline/
-  Dashboard/
-    app.py                  Optional Streamlit entry point
-    Pages/                  Dashboard pages
-  Data/
-    Raw/                    Raw dataset location (arxiv.json)
-    Processed/              Generated CSV/NPZ/JSON artifacts
-    Maps/                   Configuration and vocabulary maps
-  Models/                   Saved models and heavy computed artifacts
-  Notebooks/
-    Pre-Processing.ipynb    Cleaning, sampling, TF-IDF
-    Modeling-KMeans.ipynb   Distances, K-means, topic map
-    Modeling-kNN.ipynb      Category validation with k-NN
-    Modeling-Apriori.ipynb  Frequent itemsets and association rules
-    Evaluation.ipynb        Consolidated evaluation
-    Themes/
-      Dark.mplstyle         Matplotlib dark theme
-      Light.mplstyle        Matplotlib light theme
-      Dark.css              Notebook HTML dark styling
-      Light.css             Notebook HTML light styling
-  Plan/
-    BusinessUnderstanding.md
-    PreProcessing.md
-    Modeling.md
-    Evaluation.md
-    MaplinePlan.md
-  Scripts/
-    Downloader.py           Download helper for dataset
-    Style.py                Universal notebook theme loader
-    Tree.py                 Repository tree generator
-    Zipper.py               Zip/unzip processed artifacts
-  Skills/                   Project conventions (design, documentation, syntax)
-  requirements.txt
+  Dashboard/      Streamlit entry point (prototype)
+  Data/           Raw data location, processed artifacts, maps, zipped bundles
+  Models/         Trained model artifacts and cached intermediate results
+  Notebooks/      Main analysis notebooks and visual themes
+  Plan/           CRISP-DM planning and phase documents
+  Report/         LaTeX report, generated assets, and evaluation results
+  Scripts/        Utility scripts (download, theme loader, zipper, tree)
+  Skills/         Project conventions for design, docs, notebooks, and syntax
   README.md
+  requirements.txt
 ```
 
-## Notebook workflow
+Folder documentation:
 
-Run notebooks in this order:
-
-1. `Notebooks/Pre-Processing.ipynb`
-   - Loads raw JSON.
-   - Filters by target categories and year.
-   - Removes duplicate abstracts.
-   - Cleans and lemmatizes text.
-   - Builds Working and Development samples.
-   - Fits TF-IDF vectorizer and saves matrices/maps.
-
-2. `Notebooks/Modeling-KMeans.ipynb`
-   - Loads processed matrices.
-   - Compares cosine, Euclidean, and Jaccard distance behavior.
-   - Selects k using inertia, silhouette, Davies-Bouldin, and stability.
-   - Fits final K-means model.
-   - Produces topic table, topic profiles, similarity heatmap, and 2D SVD map.
-
-3. `Notebooks/Modeling-kNN.ipynb`
-   - Splits Working sample into train/validation/test.
-   - Finds nearest neighbours with cosine similarity.
-   - Selects k on validation.
-   - Evaluates on test with accuracy, macro-F1, and confusion matrix.
-   - Saves predictions and scores.
-
-4. `Notebooks/Modeling-Apriori.ipynb`
-   - Builds binary term transactions from the TF-IDF matrix.
-   - Compares Apriori and FP-Growth behavior.
-   - Mines frequent itemsets and association rules.
-   - Produces global and topic-specific rules.
-
-5. `Notebooks/Evaluation.ipynb`
-   - Loads saved modeling outputs.
-   - Reports internal and external quality.
-   - Summarizes k-NN and association rule results.
-   - Checks results against the project success criteria.
-
-## Generated artifacts
-
-The notebooks save reusable artifacts so expensive steps do not need to be recomputed.
-
-### Data/Processed
-- `Working.csv`, `Development.csv`: cleaned samples with `text` column.
-- `WorkingMatrix.npz`, `DevelopmentMatrix.npz`: sparse TF-IDF matrices.
-- `Vectorizer.joblib`: fitted TF-IDF vectorizer.
-- `Labels.csv`: cluster assignment per abstract.
-- `Topics.csv`: topic table (name, size, top terms).
-- `KNNPred.csv`: test predictions.
-- `KNNScores.csv`: k-NN metrics.
-- `KNNReport.csv`: per-category classification report.
-- `Rules.csv`: global association rules.
-- `TopicRules.csv`: topic-specific association rules.
-
-### Data/Maps
-- `Stats.json`: filtering and sampling statistics.
-- `Arxiv.json`: saved configuration snapshot.
-- `Stopwords.json`: stopword list used by preprocessing.
-- `MapVocab.json`: vocabulary to index mapping.
-- `MapCategories.json`: category mapping.
-- `TopTerms.json`: top TF-IDF terms overall and by category.
-
-### Models
-- `KMeans.joblib`: final K-means model.
-- `Selection.csv`: k-selection metrics.
-- `ValKNN.joblib`, `TestKNN.joblib`: cached nearest-neighbour results.
-- `FreqItemsets.joblib`: cached frequent itemsets (Apriori notebook).
-
-Note: the notebooks are written to be idempotent. If an artifact already exists, the corresponding heavy computation is skipped and the file is loaded instead.
-
-## Theme system
-
-The notebooks use a shared theme loader:
-
-- `Scripts/Style.py` reads `user` from `.env` at the project root.
-- If `user = Hvllvix`, the dark theme is applied.
-- If `user = Wafae`, the light theme is applied.
-- If `.env` is missing or `user` is not set, the light theme is used by default.
-
-The loader applies:
-
-- `Notebooks/Themes/Dark.mplstyle` or `Light.mplstyle` for plots.
-- `Notebooks/Themes/Dark.css` or `Light.css` for notebook HTML/markdown styling.
-
-Example `.env`:
-
-```env
-user = Hvllvix
-```
+- [Data/README.md](Data/README.md)
+- [Data/Raw/README.md](Data/Raw/README.md)
+- [Models/README.md](Models/README.md)
+- [Notebooks/README.md](Notebooks/README.md)
+- [Plan/README.md](Plan/README.md)
+- [Scripts/README.md](Scripts/README.md)
+- [Dashboard/README.md](Dashboard/README.md)
+- [Report/README.md](Report/README.md)
+- [Skills/README.md](Skills/README.md)
 
 ## Setup
 
-### 1. Create an environment and install dependencies
+### 1. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Add the dataset
+### 2. Add the raw dataset
 
-Place the raw arXiv metadata file at:
+Place the arXiv metadata file at:
 
 ```text
 Data/Raw/arxiv.json
 ```
 
-You can download it manually from Kaggle (Cornell University arXiv dataset) or adapt `Scripts/Downloader.py`.
+See [Data/Raw/README.md](Data/Raw/README.md) for download options.
 
-### 3. Configure theme (optional)
+### 3. Restore bundled artifacts (optional)
 
-Create `.env` in the project root:
+If you have the zip bundles and want to restore generated data/models locally:
+
+```bash
+python Scripts/Zipper.py
+```
+
+This uses the project zipper workflow. See [Scripts/README.md](Scripts/README.md) and [Models/README.md](Models/README.md) for details.
+
+### 4. Configure notebook theme (optional)
+
+Create a `.env` file in the project root:
 
 ```env
 user = Hvllvix
 ```
 
-Use `Wafae` for the light theme.
+Use `Hvllvix` for the dark theme or `Wafae` for the light theme. If `.env` is missing or `user` is not set, the light theme is used by default.
 
-### 4. Run notebooks
+## Reproducing the Results
 
-Open Jupyter and run notebooks in the order listed above.
+1. Prepare `Data/Raw/arxiv.json`.
+2. Run `Notebooks/Pre-Processing.ipynb` to generate cleaned samples, TF-IDF matrices, and maps.
+3. Run `Notebooks/Modeling-KMeans.ipynb` to generate topic artifacts in `Models/KMeans/`.
+4. Run `Notebooks/Modeling-kNN.ipynb` to generate classification artifacts in `Models/KNN/`.
+5. Run `Notebooks/Modeling-Apriori.ipynb` to generate rule artifacts in `Models/Apriori/`.
+6. Run `Notebooks/Evaluation.ipynb` to consolidate metrics and figures.
 
-## Design and quality conventions
+The notebooks are designed to be idempotent: when expected artifacts already exist, heavy computations are skipped and files are loaded instead.
 
-- Plots use the shared `Colors` palette and the project matplotlib themes.
-- Notebook code follows the project syntax conventions (short meaningful names, minimal boilerplate, idempotent saves).
-- Markdown cells use the project documentation structure (title, step boxes, interpretation boxes).
-- Heavy computations are cached in `Models/` or `Data/Processed/` to keep reruns fast.
+## Key Outputs
+
+### Data artifacts
+
+- `Data/Processed/CleanWorking.csv` and `Data/Processed/CleanDevelopment.csv`: cleaned samples.
+- `Data/Processed/WorkingMatrix.npz` and `Data/Processed/DevelopmentMatrix.npz`: TF-IDF matrices.
+- `Data/Processed/Vectorizer.joblib`: fitted TF-IDF vectorizer.
+- `Data/Maps/Stats.json`, `Data/Maps/ArxivConfig.json`, `Data/Maps/TopTerms.json`: preprocessing stats and configuration snapshots.
+
+### Modeling artifacts
+
+- `Models/KMeans/Artifacts/TopicTable.csv`: topic names, sizes, and top terms.
+- `Models/KMeans/Artifacts/KMeansLabels.csv`: cluster assignment per abstract.
+- `Models/KNN/Artifacts/KNNScores.csv` and `KNNTestPredictions.csv`: classification evaluation outputs.
+- `Models/Apriori/Artifacts/GlobalRules.csv` and `TopicRules.csv`: association rules.
+
+### Report artifacts
+
+- `Report/MaplineReport.tex` and `Report/MaplineReport.pdf`: report source and compiled report.
+- `Report/EvaluationResults.json`: consolidated evaluation values used by report assets.
+
+## Evaluation Snapshot
+
+Current saved k-NN test results (`Models/KNN/Artifacts/KNNScores.csv`):
+
+- **k**: 10
+- **Distance**: cosine
+- **Accuracy (strict)**: 0.646
+- **Macro-F1**: 0.566
+- **Accuracy (lenient)**: 0.775
+- **Accuracy (coarse)**: 0.804
+
+The topic model produces 18 clusters. The largest cluster is a general AI/ML systems topic (15.39% of the working sample), while more specific topics capture areas such as NLP, vision-language models, robotics, optimization, and 3D vision.
+
+## Design and Documentation Conventions
+
+- Plots use a shared palette and matplotlib themes from `Notebooks/Themes/`.
+- Notebook styling is loaded through `Scripts/Style.py`.
+- Project conventions are documented in [Skills/README.md](Skills/README.md).
+- Phase-level planning documents are available in [Plan/README.md](Plan/README.md).
 
 ## Limits
 
-- arXiv categories are author-provided labels and can overlap, especially `cs.AI`, `cs.LG`, and `stat.ML`.
-- The primary label used in the project is the first matching target category in alphabetical order, which simplifies evaluation but introduces bias.
+- arXiv categories are author-provided labels and overlap, especially `cs.AI`, `cs.LG`, and `stat.ML`.
+- The primary label used for evaluation is the first matching target category in alphabetical order, which simplifies analysis but introduces bias.
 - TF-IDF captures lexical similarity, not full semantic meaning.
 - Topic names are interpretations based on top terms and sampled titles.
+- The dashboard is currently a placeholder (`Dashboard/app.py` is empty).
 
 ## Authors
 

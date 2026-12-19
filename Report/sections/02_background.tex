@@ -1,0 +1,76 @@
+\chapter{Background}
+\label{ch:background}
+
+This chapter defines the representations, models, and evaluation metrics used by Mapline. The goal is not to survey all text mining methods, but to make every later choice explicit.
+
+\section{TF-IDF representation}
+A corpus of $N$ documents is represented as a matrix $X \in \mathbb{R}^{N \times V}$ where each row is a document and each column is a term in a vocabulary of size $V$. Term frequency inverse document frequency (TF-IDF) weights a term $t$ in document $d$ as
+\begin{equation}
+\mathrm{tfidf}(t,d) = \mathrm{tf}(t,d) \cdot \log\frac{1 + N}{1 + \mathrm{df}(t)} + 1,
+\end{equation}
+where $\mathrm{tf}(t,d)$ is the term count in the document and $\mathrm{df}(t)$ is the number of documents containing the term. The result is L2 normalised in the implementation so that cosine similarity is equivalent to a dot product. TF-IDF is appropriate here because abstracts are short, terminology is informative, and sparse vectors scale to \nMetaAbstracts{} documents and \nMetaVocabTerms{} terms.
+
+\section{Distance and similarity}
+Cosine similarity measures the angle between two vectors:
+\begin{equation}
+\cos(x,y) = \frac{x \cdot y}{\|x\|\,\|y\|}.
+\end{equation}
+We use cosine distance $1-\cos(x,y)$ for clustering and nearest-neighbour retrieval because it is insensitive to document length. Jaccard similarity compares binary term presence:
+\begin{equation}
+J(A,B)=\frac{|A \cap B|}{|A \cup B|}.
+\end{equation}
+It is useful as a baseline because it ignores TF-IDF weights. Euclidean distance was considered during the design phase but is less suitable for sparse high-dimensional text vectors whose magnitudes vary.
+
+\section{K-means clustering}
+K-means partitions documents into $k$ clusters by minimising within-cluster squared distance to centroids:
+\begin{equation}
+\min_{C_1,\ldots,C_k} \sum_{j=1}^{k}\sum_{x_i \in C_j} \|x_i - \mu_j\|^2.
+\end{equation}
+The algorithm alternates between assigning points to the nearest centroid and recomputing centroids. We use cosine geometry through normalised TF-IDF vectors and scikit-learn's K-means implementation. K-means is chosen because it is simple, scalable, and produces centroids whose top terms can be interpreted as topic descriptors. Its weakness is the assumption of roughly convex clusters and the need to choose $k$.
+
+\section{Cluster validity metrics}
+The silhouette score for a point $i$ compares its mean distance to its own cluster $a(i)$ and to the nearest other cluster $b(i)$:
+\begin{equation}
+s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}}.
+\end{equation}
+Values near 1 indicate well-separated points; values near 0 indicate boundary points; negative values indicate likely misassignment. The Davies-Bouldin index compares within-cluster scatter and between-cluster separation:
+\begin{equation}
+\mathrm{DB}=\frac{1}{k}\sum_{i=1}^{k}\max_{j\neq i}\frac{S_i+S_j}{M_{ij}},
+\end{equation}
+where $S_i$ is cluster dispersion and $M_{ij}$ is centroid separation. Lower is better. We use both because no single internal metric is reliable in high-dimensional text spaces.
+
+\section{External agreement metrics}
+Purity measures the fraction of items whose cluster label matches a reference label:
+\begin{equation}
+\mathrm{purity}=\frac{1}{N}\sum_{j=1}^{k}\max_c |C_j \cap L_c|.
+\end{equation}
+Purity is easy to interpret but increases when $k$ increases. The adjusted Rand index (ARI) compares pairwise co-assignments with chance:
+\begin{equation}
+\mathrm{ARI}=\frac{\mathrm{RI}-\mathbb{E}[\mathrm{RI}]}{\max(\mathrm{RI})-\mathbb{E}[\mathrm{RI}]}.
+\end{equation}
+ARI can be low when discovered topics are finer than the reference taxonomy, which is why we report both metrics.
+
+\section{k-nearest neighbours}
+k-NN classifies a document by retrieving its $k$ nearest training documents. With weighted voting, each neighbour contributes a vote proportional to similarity:
+\begin{equation}
+\hat{y}=\arg\max_{c}\sum_{i \in N_k(x)} \mathbf{1}[y_i=c]\,\mathrm{sim}(x,x_i).
+\end{equation}
+We use cosine similarity and compare weighted and unweighted votes during validation. k-NN is a strong baseline for TF-IDF text because it makes no parametric assumption and exposes confusions directly.
+
+\section{Classification metrics}
+Precision, recall, and F1-score are defined as
+\begin{equation}
+P=\frac{TP}{TP+FP}, \qquad R=\frac{TP}{TP+FN}, \qquad F_1=\frac{2PR}{P+R}.
+\end{equation}
+Macro-F1 averages F1 over classes equally, which is important under class imbalance. We report strict accuracy (predicted primary equals official primary), lenient accuracy (predicted primary is among the paper's listed categories), and coarse accuracy (prediction falls in the same broad group).
+
+\section{Association rules}
+Apriori and FP-Growth mine frequent itemsets from binary transactions. For a rule $A \Rightarrow B$, support, confidence, and lift are
+\begin{equation}
+\mathrm{supp}(A\Rightarrow B)=P(A\cup B),\quad
+\mathrm{conf}(A\Rightarrow B)=P(B\mid A),\quad
+\mathrm{lift}(A\Rightarrow B)=\frac{P(A\cup B)}{P(A)P(B)}.
+\end{equation}
+Lift above 1 means $A$ and $B$ co-occur more often than expected under independence. We also use enrichment, defined as lift in a topic divided by global lift, to identify rules that are specific to a topic rather than common in the whole corpus.
+
+\takeaway{The methods were selected for interpretability and scale: TF-IDF makes text measurable, K-means makes topics inspectable, k-NN tests predictive signal, and association rules expose recurring vocabulary patterns.}

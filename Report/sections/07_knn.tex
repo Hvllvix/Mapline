@@ -1,0 +1,138 @@
+\chapter{Classification with k-NN}
+\label{ch:knn}
+
+This chapter evaluates whether local lexical neighbourhoods can recover the official primary category of an abstract. k-NN is used as a supervised validation of the representation.
+
+\section{Experimental setup}
+The working sample is split into a reference set and a test set. The saved run uses a reference set of \nKNNRefSize{} abstracts and a test set of \nKNNTestSize{} abstracts. The classifier uses cosine distance, $k=\nKNNK{}$, and weighted voting. The saved score file confirms the selected configuration.
+
+\begin{table}[!htbp]
+\centering
+\caption{Saved k-NN configuration and headline test metrics.}
+\label{tab:knn_setup}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Parameter & Value \\
+\midrule
+Distance metric & \nKNNDist \\
+Number of neighbours & \nKNNK \\
+Vote rule & \nKNNVote \\
+Reference set size & \nKNNRefSize \\
+Test set size & \nKNNTestSize \\
+Strict accuracy & \nKNNAccStrict{} (\nKNNAccStrictPct{}\%) \\
+Macro-F1 & \nKNNMacroFOne{} (\nKNNMacroFOnePct{}\%) \\
+Lenient accuracy & \nKNNAccLenient{} (\nKNNAccLenientPct{}\%) \\
+Coarse accuracy & \nKNNAccCoarse{} (\nKNNAccCoarsePct{}\%) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Validation and model choice}
+The notebook validated the choice of $k$ and compared cosine with Jaccard. The validation diagnostics below show how neighbour rank and vote weighting affect performance. Cosine is preferred because it uses TF-IDF weights; Jaccard is retained as a baseline comparison.
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/KNNValidation.png}{Validation neighbour similarity and category agreement by neighbour rank. Near neighbours are more likely to share a category, which supports a small to moderate value of $k$.}{fig:knn_validation}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/KNNKSweep.png}{Validation score across candidate values of $k$ and the gain from weighted voting. The selected value $k=\nKNNK{}$ offers a good balance between stability and local precision.}{fig:knn_ksweep}
+
+\begin{table}[!htbp]
+\centering
+\caption{Validation metric comparison at $k=10$. Cosine uses TF-IDF weights and outperforms the Jaccard baseline.}
+\label{tab:knn_metrics}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Configuration ($k=10$) & Validation accuracy \\
+\midrule
+Cosine weighted & 59.98\% \\
+Cosine unweighted & 59.60\% \\
+Jaccard weighted & 55.84\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/KNNMetricGap.png}{Cosine minus Jaccard validation accuracy gap by $k$. The positive gap across tested values confirms the choice of cosine distance.}{fig:knn_metric_gap}
+
+\section{Test results}
+The final test accuracy is \nKNNAccStrict{} (\nKNNAccStrictPct{}\%) and macro-F1 is \nKNNMacroFOne{} (\nKNNMacroFOnePct{}\%). This is well above the largest-category baseline (\nKNNBaselineLargest{}, \nKNNBaselineLargestPct{}\%) and the random-by-share baseline (\nKNNBaselineRandom{}, \nKNNBaselineRandomPct{}\%). The lift over the majority baseline is \nKNNLiftVsMajority{} times.
+
+\begin{table}[!htbp]
+\centering
+\caption{k-NN accuracy compared with simple baselines.}
+\label{tab:knn_baselines}
+\input{tables/knn_baselines.tex}
+\end{table}
+
+\safefigure{figures/KNNTestScores.png}{Per-category F1 scores with overall strict accuracy, macro-F1, and the largest-category baseline. The classifier performs best on categories with distinctive vocabularies.}{fig:knn_test_scores}
+
+\section{Per-category performance}
+\ref{tab:knn_report} gives the full classification report. The best category by F1 is \nKNNBestCat{} (F1 \nKNNBestCatFOne{}, precision \nKNNBestCatPrecision{}, recall \nKNNBestCatRecall{}). The weakest category is \nKNNWorstCat{} (F1 \nKNNWorstCatFOne{}). Categories with distinctive vocabulary (cs.CV, cs.CL, cs.RO) perform better than categories with overlapping method language (cs.AI, cs.LG, stat.ML).
+
+\begin{table}[!htbp]
+\centering
+\caption{Per-category k-NN classification report on the test set.}
+\label{tab:knn_report}
+\input{tables/knn_report.tex}
+\end{table}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/KNNCategoryScores.png}{Precision and recall by official category. Recall is particularly low for stat.ML and cs.IR, which are small and lexically close to larger categories.}{fig:knn_category_scores}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/knn_precision_recall_f1.png}{Precision, recall, and F1-score by category. The gap between precision and recall highlights categories where the classifier is conservative or overwhelmed by neighbouring classes.}{fig:knn_prf}
+
+\section{Confusions and label definitions}
+The confusion matrix shows that the largest confusion is \nKNNTopConfA{} predicted as \nKNNTopConfB{} (\nKNNTopConfN{} abstracts). Other major confusions occur between cs.AI and cs.CV, cs.LG and cs.AI, cs.CV and cs.LG, and stat.ML and cs.LG. These are semantically plausible: many papers sit at category boundaries.
+
+\begin{table}[!htbp]
+\centering
+\caption{Confusion matrix as percentage of the official category row. Rows are official categories and columns are predictions.}
+\label{tab:confusion_pct}
+\input{tables/confusion_matrix_pct.tex}
+\end{table}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/KNNConfusions.png}{Ten largest k-NN confusions. Most confusions occur between AI, machine learning, and computer vision, which reflects real category overlap.}{fig:knn_confusions}
+
+\safefigure[width=\textwidth,height=0.34\textheight,keepaspectratio]{figures/KNNConfusionMatrix.png}{Confusion matrix in percent of the official category. The diagonal shows correct predictions; off-diagonal mass concentrates around cs.AI and cs.LG.}{fig:knn_confusion_matrix}
+
+The three label definitions address this ambiguity. Strict accuracy is \nKNNAccStrictPct{}\%, lenient accuracy is \nKNNAccLenientPct{}\%, and coarse accuracy is \nKNNAccCoarsePct{}\%. Lenient accuracy is more generous because it accepts any listed category; coarse accuracy merges related categories into broader groups. The gap between strict and lenient accuracy is therefore evidence of multi-label ambiguity, not just model error.
+
+\begin{table}[!htbp]
+\centering
+\caption{Accuracy by label definition. Lenient and coarse scores show how much apparent error comes from category overlap.}
+\label{tab:knn_label_defs}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Definition & Accuracy \\
+\midrule
+Strict & \nKNNAccStrictPct{}\% \\
+Lenient & \nKNNAccLenientPct{}\% \\
+Coarse & \nKNNAccCoarsePct{}\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/KNNRecall.png}{Strict and lenient recall by category. Categories with large strict-to-lenient gaps are most affected by multi-label boundaries.}{fig:knn_recall}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/knn_accuracy_by_year.png}{Strict and lenient accuracy by year. Performance is relatively stable, with some decline in later years where topic mix shifts toward recent LLM and multimodal work.}{fig:knn_by_year}
+
+\section{Confidence and constant-answer baselines}
+The classifier's vote confidence is informative. In the least confident quartile, strict accuracy is \nKNNConfQOneAcc{}\%; in the most confident quartile it rises to \nKNNConfQFourAcc{}\%. This means the model can partially signal when its prediction is unreliable.
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/KNNConfidence.png}{Mean vote confidence and strict accuracy by confidence quartile. Higher confidence corresponds to higher accuracy.}{fig:knn_confidence}
+
+\begin{table}[!htbp]
+\centering
+\caption{Constant-answer baselines versus k-NN under lenient accuracy. Even the best constant answer is far below the k-NN result.}
+\label{tab:knn_constant_baseline}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Baseline / model & Lenient accuracy \\
+\midrule
+Always cs.CV & 30.4\% \\
+Always cs.LG & 36.5\% \\
+Always cs.AI & 49.3\% \\
+k-NN (selected) & \nKNNAccLenientPct{}\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textit{Interpretation.} The confidence gradient is operationally useful: predictions in the top confidence quartile can be treated as reliable automatic labels, while low-confidence cases are better routed to human review or multi-label handling.
+
+\takeaway{k-NN confirms that TF-IDF neighbourhoods contain strong category signal. The remaining errors are concentrated in categories that are genuinely overlapping, especially cs.AI, cs.LG, and stat.ML.}

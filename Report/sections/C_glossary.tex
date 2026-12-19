@@ -1,0 +1,30 @@
+\chapter{Metric glossary}
+
+\begin{table}[!htbp]
+\centering
+\caption{Glossary of metrics and terms used in the report.}
+\label{tab:glossary}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Term & Meaning \\
+\midrule
+TF-IDF & Term frequency inverse document frequency; weights terms by local frequency and corpus rarity. \\
+Cosine similarity & Dot product of normalised vectors; measures angular similarity between documents. \\
+Jaccard similarity & Intersection over union of binary term sets. \\
+K-means & Clustering algorithm that assigns points to the nearest centroid and updates centroids iteratively. \\
+Silhouette & Internal cluster metric comparing cohesion and separation; range from $-1$ to $1$. \\
+Davies-Bouldin index & Internal cluster metric comparing within-cluster scatter to between-cluster separation; lower is better. \\
+Purity & Fraction of cluster members matching the dominant reference label. \\
+ARI & Adjusted Rand index; pairwise agreement corrected for chance. \\
+k-NN & k-nearest neighbours classifier; predicts from labels of nearest training documents. \\
+Macro-F1 & Unweighted mean of per-class F1 scores. \\
+Support & Fraction of transactions containing an itemset. \\
+Confidence & Probability of consequent given antecedent in a rule. \\
+Lift & How much more often antecedent and consequent co-occur than under independence. \\
+Enrichment & Topic lift divided by global lift; measures topic specificity of a rule. \\
+Strict accuracy & Prediction equals the primary arXiv category. \\
+Lenient accuracy & Prediction is among the paper's listed categories. \\
+Coarse accuracy & Prediction falls in the same broad category group as the primary category. \\
+\bottomrule
+\end{tabularx}
+\end{table}

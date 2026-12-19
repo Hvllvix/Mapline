@@ -1,0 +1,22 @@
+\chapter{Reproducibility}
+
+\section{Environment}
+The project uses Python notebooks and scripts. The repository includes \texttt{requirements.txt} for Python dependencies and notebook themes under \texttt{Notebooks/Themes}. The report assets were generated with Python using matplotlib and the saved \texttt{EvaluationResults.json} file.
+
+\section{Run order}
+The intended execution order is:
+\begin{enumerate}
+  \item Run \texttt{Notebooks/Pre-Processing.ipynb} to build cleaned samples and TF-IDF artifacts.
+  \item Run \texttt{Notebooks/Modeling-KMeans.ipynb} to produce clustering artifacts and topic outputs.
+  \item Run \texttt{Notebooks/Modeling-kNN.ipynb} to produce k-NN predictions and scores.
+  \item Run \texttt{Notebooks/Modeling-Apriori.ipynb} to produce rule-mining artifacts.
+  \item Run \path{Notebooks/Evaluation.ipynb} to consolidate metrics into the report JSON (\path{Report/EvaluationResults.json}).
+  \item Run \texttt{python Report/build\_assets.py} to regenerate \path{numbers.tex}, tables, and generated figures.
+  \item Compile the report with \texttt{latexmk -pdf MaplineReport.tex} from the \path{Report} directory.
+\end{enumerate}
+
+\section{Determinism and artifacts}
+The saved evaluation metadata records random state \nMetaRandomState{} and \nMetaAbstracts{} abstracts. Intermediate model artifacts are stored under \texttt{Models/} with hashed filenames, including K-means diagnostics, k-NN caches, and Apriori caches. The report uses \texttt{numbers.tex} as the single source of truth for all metrics quoted in the prose.
+
+\section{Data availability note}
+The raw arXiv metadata file is not included in the report package. The report compilation relies on \path{EvaluationResults.json}, generated tables/figures, and notebook-exported figures present in \path{Report/figures/}.

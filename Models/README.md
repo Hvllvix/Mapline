@@ -12,7 +12,7 @@ From the project root:
 python Scripts/Zipper.py Models
 ```
 
-Each file goes back to its original path under `Models/`. Files that already exist with identical content are skipped. If a file exists with different content, the script stops and lists it; rerun with `--force` to overwrite. To rebuild the archive after a new run, use `python Scripts/Zipper.py Models --rezip`.
+Each file goes back to its original path under `Models/`. Files that already exist with identical content are skipped. If a file exists with different content, the script stops and lists it; rerun with the force option to overwrite. To rebuild the archive after a new run, run the same command with the rezip option.
 
 ## Layout
 
@@ -35,20 +35,18 @@ Each method has its own folder. The `Artifacts` subfolder holds what other noteb
 
 ## Artifacts
 
-| Folder | File | Content | Read by |
-| --- | --- | --- | --- |
-| `KMeans/Artifacts` | `KMeansLabels.csv` | One row per abstract: `title`, `primary`, `categories`, `year`, `Row`, `Cluster`, `Topic` | Apriori, Evaluation, Dashboard |
-| | `TopicTable.csv` | The 18 topics with their names and top terms | Apriori, Evaluation, Dashboard |
-| | `KMeansSelection.csv` | Scores used to choose K | Evaluation |
-| | `KMeansFinal.joblib` | The fitted final K-means model | Evaluation |
-| | `KMeansArtifactVersion.txt` | Signature of the inputs the artifacts were built from | KMeans |
-| `KNN/Artifacts` | `KNNTestPredictions.csv` | Test predictions: `Row`, `Prediction`, `Confidence`, `Strict`, `Lenient` | Evaluation |
-| | `KNNScores.csv` | Final test scores | Evaluation |
-| | `KNNReport.csv` | Per-category precision, recall and F1 | Evaluation |
-| | `KNNArtifactVersion.txt` | Signature of the inputs | kNN |
-| `Apriori/Artifacts` | `GlobalRules.csv` | Association rules over the whole corpus | Evaluation, Dashboard |
-| | `TopicRules.csv` | Rules found inside each topic, with enrichment | Evaluation, Dashboard |
-| | `AprioriArtifactVersion.txt` | Signature of the inputs | Apriori |
+- **Folder**: `KMeans/Artifacts`; **File**: `KMeansLabels.csv`; **Content**: One row per abstract: `title`, `primary`, `categories`, `year`, `Row`, `Cluster`, `Topic`; **Read by**: Apriori, Evaluation, Dashboard
+- **Folder**: ; **File**: `TopicTable.csv`; **Content**: The 18 topics with their names and top terms; **Read by**: Apriori, Evaluation, Dashboard
+- **Folder**: ; **File**: `KMeansSelection.csv`; **Content**: Scores used to choose K; **Read by**: Evaluation
+- **Folder**: ; **File**: `KMeansFinal.joblib`; **Content**: The fitted final K-means model; **Read by**: Evaluation
+- **Folder**: ; **File**: `KMeansArtifactVersion.txt`; **Content**: Signature of the inputs the artifacts were built from; **Read by**: KMeans
+- **Folder**: `KNN/Artifacts`; **File**: `KNNTestPredictions.csv`; **Content**: Test predictions: `Row`, `Prediction`, `Confidence`, `Strict`, `Lenient`; **Read by**: Evaluation
+- **Folder**: ; **File**: `KNNScores.csv`; **Content**: Final test scores; **Read by**: Evaluation
+- **Folder**: ; **File**: `KNNReport.csv`; **Content**: Per-category precision, recall and F1; **Read by**: Evaluation
+- **Folder**: ; **File**: `KNNArtifactVersion.txt`; **Content**: Signature of the inputs; **Read by**: kNN
+- **Folder**: `Apriori/Artifacts`; **File**: `GlobalRules.csv`; **Content**: Association rules over the whole corpus; **Read by**: Evaluation, Dashboard
+- **Folder**: ; **File**: `TopicRules.csv`; **Content**: Rules found inside each topic, with enrichment; **Read by**: Evaluation, Dashboard
+- **Folder**: ; **File**: `AprioriArtifactVersion.txt`; **Content**: Signature of the inputs; **Read by**: Apriori
 
 The version files decide whether a notebook reuses its saved artifacts or recomputes them. Keep each one next to the artifacts it describes. If `KMeansArtifactVersion.txt` is missing, K-means refits, and the new cluster ids may no longer match the topic names written in the notebooks.
 

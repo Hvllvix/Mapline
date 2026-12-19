@@ -1,0 +1,18 @@
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Criterion & Metric & Result & Reference & Verdict \\
+\midrule
+Cluster structure & Silhouette (cosine) & 0.0056 & Better than other settings tested & Partial: k = 18 beats k = 16 and 20, but larger k scores higher \\
+Cluster structure & Davies-Bouldin & 14.27 & Better than other settings tested & Partial: decreases steadily with k \\
+Agreement with real fields & Purity (8 categories) & 0.576 & Random: 0.283 & Met (about 2x random) \\
+Agreement with real fields & ARI (8 categories) & 0.099 & Random: 0.000 & Modest: penalises finer topics \\
+Agreement with real fields & k-NN accuracy / macro-F1 & 0.646 / 0.566 & Majority class: 0.283 & Met (2.3x the majority class) \\
+Meaning of topics & Topics that cannot be named & 1 of 18 (generic, 15.4 \% of abstracts) & Every main cluster named & Mostly met: 1 failure and 6 broad or overlapping topics \\
+Rules & Global rules with lift > 1 & 50 (all lift > 1) & Rules make sense & Partial: most are fixed expressions \\
+Rules & Topic-specific rules & 126 in 16 topics & Rules make sense & Met at topic level \\
+\bottomrule
+\end{tabularx}
+\normalsize
