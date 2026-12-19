@@ -1,0 +1,33 @@
+\chapter{Introduction}
+
+This chapter states the motivation, research question, and contributions of \nMetaProject{}. It also explains how to read the report.
+
+\section{Motivation}
+The volume of AI research published on arXiv has grown quickly, making it difficult to understand how subfields are organised from titles and categories alone. Official arXiv categories provide a useful administrative taxonomy, but they are coarse, author-assigned, and often multi-label. A paper can be both cs.LG and stat.ML, or both cs.CL and cs.AI. The question is therefore not only whether machine learning can predict a label, but whether the text of abstracts reveals a more detailed and interpretable landscape.
+
+\section{Problem statement}
+Given a large corpus of AI abstracts, we seek a representation and a set of models that can answer four practical questions. Which abstracts use similar vocabulary? Which topics emerge without using labels? Do those topics align with official categories? Which terms tend to appear together inside topics and across the whole corpus? The problem is a data mining problem because the value lies in both prediction and interpretation: the output must be measurable and readable.
+
+\section{Research question and objectives}
+The main research question is:
+\begin{quote}
+Can unsupervised and supervised methods recover, describe, and relate the research topics of AI from the text of abstracts alone, and do the results agree with the official arXiv categories?
+\end{quote}
+
+The objectives are:
+\begin{enumerate}
+  \item Build a clean, reproducible TF-IDF representation of \nMetaAbstracts{} AI abstracts.
+  \item Discover and name topics with K-means and cosine similarity.
+  \item Validate the discovered structure against official arXiv categories.
+  \item Test whether a simple supervised classifier can recover the primary category from text.
+  \item Mine association rules that explain recurring term combinations globally and within topics.
+  \item Judge the project against explicit success criteria.
+\end{enumerate}
+
+\section{Contributions}
+The project makes four contributions. First, it provides an end-to-end pipeline from raw metadata to evaluated artifacts. Second, it produces an interpretable topic map of \nMetaClusters{} clusters, named from top TF-IDF terms and analysed by size, cohesion, similarity, and temporal evolution. Third, it compares unsupervised topic structure with supervised k-NN classification, showing where lexical signals are strong and where category boundaries are ambiguous. Fourth, it uses association rules as an explanatory layer, separating generic corpus phrases from topic-specific vocabulary.
+
+\section{Reading guide}
+\ref{ch:background} defines the methods and metrics. \ref{ch:data} describes the corpus and preprocessing. \ref{ch:methodology} justifies the design choices. \ref{ch:topics} presents topic discovery, \ref{ch:external} compares topics with official categories, \ref{ch:knn} evaluates k-NN classification, and \ref{ch:rules} reports association rules. \ref{ch:success} gives the final verdict against success criteria, followed by discussion and conclusion.
+
+\takeaway{Mapline is designed as an interpretable text mining pipeline: every claim is tied to a saved metric, figure, or table derived from the project artifacts.}

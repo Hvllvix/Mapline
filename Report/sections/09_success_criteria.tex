@@ -1,0 +1,28 @@
+\chapter{Success criteria and overall verdict}
+\label{ch:success}
+
+This chapter evaluates the project against the explicit success criteria saved in \path{EvaluationResults.json}. It gives the final answer to the research question.
+
+\section{Criteria table}
+\ref{tab:success_criteria} reproduces the full criteria table. The project has \nSCTotal{} criteria: \nSCMet{} met, \nSCMostlyMet{} mostly met, \nSCPartial{} partial, and \nSCModest{} modest.
+
+\begin{table}[!htbp]
+\centering
+\caption{Success criteria and verdicts from the evaluation notebook.}
+\label{tab:success_criteria}
+\input{tables/success_criteria.tex}
+\end{table}
+
+\safefigure[width=\textwidth,height=0.32\textheight,keepaspectratio]{figures/SuccessVerdicts.png}{Summary of success-criteria verdicts by criterion. The project meets or mostly meets the main interpretability and external-agreement criteria, while cluster-structure metrics remain partial.}{fig:success_verdicts}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/success_criteria_dashboard.png}{Generated dashboard of the same verdicts. The visual summary makes the mixed outcome visible: the project is useful and interpretable, but not cleanly separated in the internal clustering geometry.}{fig:success_dashboard}
+
+\section{Assessment}
+The strongest evidence is external and predictive. Purity is clearly above random, k-NN beats the majority baseline by a factor of \nKNNLiftVsMajority{}, and the discovered topics are mostly nameable. The weakest evidence is internal cluster compactness: the silhouette is low and \nKMNegSilPct{}\% of sampled abstracts have negative silhouette. This is consistent with overlapping topics in a sparse lexical space.
+
+The topic-specific rule criterion is met at topic level, but the global rule criterion is only partial because many global rules are fixed phrases. This is an honest limitation: association rules confirm vocabulary structure, but they do not by themselves discover semantic novelty.
+
+\section{Answer to the research question}
+The answer is yes, with limits. Unsupervised and supervised methods can recover a meaningful lexical map of AI research from abstracts alone. K-means finds interpretable topics whose composition aligns with official categories far above random, and k-NN predicts categories much better than simple baselines. However, the recovered structure is not a clean partition of the official taxonomy. It is a soft map shaped by vocabulary overlap, multi-label categories, and broad method terms.
+
+\takeaway{Mapline succeeds as an interpretable mapping project: it recovers useful structure and predictive signal, but it also shows that AI research categories are not separable by abstract vocabulary alone.}

@@ -1,0 +1,122 @@
+\chapter{Topic discovery with K-means}
+\label{ch:topics}
+
+This chapter reports how K-means was configured, how $k$ was selected, what topics were found, and how the topics behave over time.
+
+\section{Distance choice and selection of $k$}
+The modelling notebook compared cosine and Jaccard behaviour before fitting the final clustering. Cosine was retained because TF-IDF weights matter: two abstracts may share common words but differ in the distinctive terms that define a topic. Jaccard remains useful as a binary baseline, but it discards term importance.
+
+The candidate values $k \in \{4,6,8,10,12,14,16,18,20,22,24,26,28,30\}$ were evaluated. \ref{tab:k_selection} reports the full selection table. The chosen value $k=\nKMK{}$ gives silhouette \nKMSelKOneEightSil{} and Davies-Bouldin \nKMSelKOneEightDB{}. This is better than the nearby values $k=16$ (silhouette \nKMSelKOneSixSil{}) and $k=20$ (silhouette \nKMSelKTwoZeroSil{}). Larger values such as $k=24$ and $k=30$ have slightly higher silhouette scores (\nKMSelKTwoFourSil{} and \nKMSelKThreeZeroSil{}), but they also create very small clusters (smallest cluster size 132 at $k=30$) and reduce interpretability. The Davies-Bouldin index improves steadily from \nKMSelKFourDB{} at $k=4$ to \nKMSelKThreeZeroDB{} at $k=30$, which is expected when clusters become smaller; therefore it cannot be used alone.
+
+\begin{table}[!htbp]
+\centering
+\caption{K-means model selection metrics. The selected value $k=\nKMK{}$ balances a local silhouette improvement with readable cluster sizes.}
+\label{tab:k_selection}
+\input{tables/k_selection.tex}
+\end{table}
+
+\safefigure[width=\textwidth,height=0.32\textheight,keepaspectratio]{figures/k_selection_metrics.png}{Silhouette and Davies-Bouldin across candidate $k$ values. The selected $k=\nKMK{}$ is a local quality/interpretability compromise.}{fig:k_selection_metrics}
+
+\safefigure[width=\textwidth,height=0.32\textheight,keepaspectratio]{figures/DistanceAgreement.png}{Distance-ranking agreement between cosine and Jaccard distance measures. Cosine is kept as the main metric for clustering and retrieval.}{fig:distance_agreement}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/DistanceHistograms.png}{Pairwise distance distributions on a sampled set of abstracts. Most cosine distances lie in a narrow high range, which is typical for sparse TF-IDF vectors.}{fig:distance_histograms}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/DistanceNeighbours.png}{Neighbour agreement by rank across distance metrics. Agreement is highest at small ranks, meaning metrics agree more on the closest neighbours than on broader neighbourhoods.}{fig:distance_neighbours}
+
+\section{Stability and candidate inspection}
+The notebook checked stability across random seeds and inspected top terms for candidate values of $k$. This step guards against choosing a value that looks good on one metric but produces unstable or unreadable topics.
+
+\begin{table}[!htbp]
+\centering
+\caption{K-means stability across random seeds (pairwise adjusted Rand index). High values indicate that the topic structure is reproducible across initialisations.}
+\label{tab:kstability}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Candidate $k$ & Pairwise ARI (stability) \\
+\midrule
+10 & 0.463 \\
+18 & 0.397 \\
+24 & 0.355 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\textit{Interpretation.} Stability decreases as $k$ grows, which is expected because finer partitions offer more ways to split borderline abstracts. The selected $k=18$ remains reasonably stable while giving more interpretable topics than $k=10$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Largest-cluster top terms for candidate values of $k$ (from the saved K-means diagnostics). This compact view shows how increasing $k$ splits broad AI/ML language into more specific themes.}
+\label{tab:k_candidate_terms}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Candidate $k$ & Largest clusters and representative terms \\
+\midrule
+10 & \textbf{General AI/LLM}: model, learning, llm, language, agent, task, method, system, data. \textbf{Vision}: image, model, object, visual, feature, method, dataset, video, segmentation. \textbf{Learning/theory}: learning, model, data, graph, method, network, training, algorithm. \\
+18 & \textbf{Generic AI/ML systems}: model, method, system, learning, data, based, approach, task, performance. \textbf{Image/3D vision}: image, object, visual, model, method, scene, feature, segmentation, dataset. \textbf{LLMs}: llm, model, language, reasoning, task, large, agent, human, code. \\
+24 & \textbf{Learning methods/theory}: learning, data, method, algorithm, optimization, function, gradient, problem. \textbf{Vision/segmentation}: image, method, segmentation, model, visual, feature, dataset, object. \textbf{LLMs/agents}: llm, model, agent, language, task, reasoning, tool, human, framework. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{table}
+
+\noindent\textit{Interpretation.} At $k=10$ the model is readable but too coarse (LLMs, vision, and general learning dominate). At $k=24$ topics become narrower but fragmentation increases. $k=18$ keeps the main interpretable themes while avoiding overly small clusters.
+
+\section{The final topic model}
+The final K-means model uses $k=\nKMK{}$, random state \nMetaRandomState{}, and cosine geometry. The resulting clusters range from \nKMTopicSizeMin{} abstracts to \nKMTopicSizeMax{} abstracts. \ref{tab:topic_table} lists the full topic table.
+
+\begin{table}[!htbp]
+\centering
+\caption{Final K-means topics. Sizes and shares come from the saved topic table.}
+\label{tab:topic_table}
+\input{tables/topic_table.tex}
+\end{table}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/ClusterSizes.png}{Cluster sizes for the final K-means solution. The generic AI/ML systems topic is largest, while recommender systems is smallest.}{fig:cluster_sizes}
+
+\safefigure[width=\textwidth,height=0.34\textheight,keepaspectratio]{figures/TopicTermsCompact.png}{Top TF-IDF terms per discovered topic (compact view). Distinctive vocabularies appear for robotics, recommendation, speech/translation, and adversarial/GAN topics.}{fig:topic_terms}
+
+\section{Cluster cohesion}
+Topic cohesion is measured by silhouette score and by the share of abstracts with negative silhouette. The overall silhouette is \nKMSilhouette{}, and \nKMNegSilPct{}\% of sampled abstracts have negative silhouette. This is low in absolute terms but common for overlapping short-text corpora in high-dimensional TF-IDF space. The more informative result is the per-topic pattern.
+
+\ref{tab:topic_quality} shows that the most cohesive topics are Recommender systems, Adversarial attacks and GANs, Large language models, Speech recognition and machine translation, and Reinforcement learning. The weakest topics are General AI and ML systems (generic), Statistical learning and high-dimensional estimation, Vision-language and multimodal models, and 3D vision, reconstruction and image quality. The generic topic has silhouette \nKMGenericSil{} and \nKMGenericNegSilPct{}\% negative silhouettes, confirming that it acts as a broad residual region.
+
+\begin{table}[!htbp]
+\centering
+\caption{Per-topic cohesion metrics, sorted by silhouette. Negative silhouettes indicate abstracts closer to another cluster than to their assigned cluster.}
+\label{tab:topic_quality}
+\input{tables/topic_quality.tex}
+\end{table}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/ClusterSilhouette.png}{Per-topic silhouette and negative-silhouette share. Compact topics contrast with broad or overlapping topics.}{fig:cluster_silhouette}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/topic_size_vs_silhouette.png}{Relationship between topic size and silhouette. Large topics are not automatically cohesive; the generic AI/ML systems topic is both large and weak.}{fig:size_silhouette}
+
+\section{Relations between topics}
+Topic similarity was computed from cosine similarity between cluster centres. The closest pair is \nKMClosestPairA{} and \nKMClosestPairB{} with similarity \nKMClosestPairSim{}. The next closest pair is \nKMClosestPairTwoA{} and \nKMClosestPairTwoB{} with similarity \nKMClosestPairTwoSim{}. These pairs are semantically plausible: optimisation is mathematically close to statistical learning, and video analysis overlaps with 3D visual reconstruction.
+
+The most isolated topic is \nKMMostIsolatedTopic{} (mean similarity \nKMMostIsolatedSim{}), while the most connected topic is \nKMMostConnectedTopic{} (mean similarity \nKMMostConnectedSim{}). This contrast is important: recommender systems has a distinctive vocabulary, whereas the generic systems topic borrows vocabulary from many areas.
+
+\safefigure[width=\textwidth,height=0.24\textheight,keepaspectratio]{figures/TopicSimilarity.png}{Mean cosine similarity of each topic to the other topics. Lower values indicate more distinctive topic vocabularies; higher values indicate bridge topics.}{fig:topic_similarity}
+
+This similarity profile explains several downstream errors: generic AI/ML systems is close to many other method topics, so it attracts mixed abstracts, while recommender systems is lexically isolated and therefore easier to classify and interpret.
+
+\section{Topic evolution over time}
+Because the working sample is balanced by year, changes in topic share can be interpreted as changes in composition within the sample. The strongest growth is \nKMBiggestGrowthTopic{} (\nKMBiggestGrowthVal{} percentage points from first to last year), followed by \nKMSecondGrowthTopic{} (\nKMSecondGrowthVal{} points). The largest declines are \nKMBiggestDeclineTopic{} (\nKMBiggestDeclineVal{} points) and \nKMBiggestDeclineTopicTwo{} (\nKMBiggestDeclineValTwo{} points).
+
+\safefigure[width=\textwidth,height=0.32\textheight,keepaspectratio]{figures/TopicEvolution.png}{Topic shares by year in the balanced sample. The heatmap shows the recent rise of language-model and vision-language topics and the relative decline of older neural and generic NLP topic shares.}{fig:topic_evolution}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/topic_change.png}{Change in topic share from \nYearMin{} to \nYearMax{} in percentage points. Positive values indicate topics that take a larger share of the recent sample.}{fig:topic_change}
+
+\section{Topic map}
+The notebook produced a t-SNE map of a 10,000-abstract sample for visual inspection. This map is descriptive only: it helps interpret neighbourhoods but does not define the clusters.
+
+\safefigure[width=\textwidth,height=0.32\textheight,keepaspectratio]{figures/TopicMap.png}{t-SNE map of topic assignments on a 10,000-abstract sample. The visualisation shows local neighbourhoods and overlap between related topics.}{fig:topic_map}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/TopicMapContext.png}{t-SNE map coloured by category, by year, and by the generic cluster. The category view shows where official labels align with lexical neighbourhoods; the generic-cluster view shows the broad residual region.}{fig:topic_map_context}
+
+\section{Weak topics and the generic cluster}
+The weak topics are \nKMWeakTopicCount{} clusters: \nAPTopicsWithoutRule{} are not in this list; the weak topics are the ones with low silhouette and high negative-silhouette rates. In particular, General AI and ML systems (generic) has the largest size and the worst cohesion. This is not necessarily a modelling error. It reflects a real property of the corpus: many abstracts use broad AI vocabulary that does not belong to a single specialised method area.
+
+\takeaway{K-means recovers interpretable topics, but not equally well. Specialised topics such as recommender systems and reinforcement learning are compact, while general AI/ML language forms a large overlapping region that limits internal cluster scores.}

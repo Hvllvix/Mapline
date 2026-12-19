@@ -1,0 +1,65 @@
+\chapter{Association rules}
+\label{ch:rules}
+
+This chapter mines recurring term combinations in abstract texts. The purpose is descriptive: rules explain which terms travel together, both globally and inside discovered topics.
+
+\section{Transaction construction}
+The TF-IDF matrix was converted into binary transactions. For each abstract, the selected vocabulary terms with non-zero TF-IDF weight form a transaction. This transforms the continuous representation into an itemset representation suitable for Apriori and FP-Growth. Frequent itemsets are then filtered into rules using support, confidence, and lift.
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/AprioriTransactions.png}{Transaction size and item frequency diagnostics. The distribution shows how many terms are retained per abstract and how quickly item frequency drops.}{fig:apriori_transactions}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/AprioriSupport.png}{Itemset counts and runtime as minimum support changes. Lower support thresholds produce many more itemsets and increase runtime.}{fig:apriori_support}
+
+\section{Apriori and FP-Growth comparison}
+Apriori and FP-Growth were run on the same transaction representation. FP-Growth is used as an efficiency and correctness check: it should return the same frequent itemsets. The notebook comparison and support sweep support the use of FP-Growth for lower supports and Apriori for the reported rule set.
+
+\begin{table}[!htbp]
+\centering
+\caption{Apriori and FP-Growth comparison on the same transaction set. FP-Growth scales better at lower support while returning the same frequent itemsets when both complete.}
+\label{tab:apriori_vs_fpgrowth}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYYYY@{}}
+\toprule
+Min support & Frequent itemsets & Apriori time (s) & FP-Growth time (s) & Same itemsets \\
+\midrule
+0.10 & 37 & 1.11 & 4.68 & Yes \\
+0.07 & 114 & 6.95 & 22.84 & Yes \\
+0.05 & 232 & 322.46 & 26.15 & Yes \\
+0.04 & 329 & Not run & 69.90 & Not compared \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{table}
+
+\section{Global rules}
+The final global rule set contains \nAPGlobalRules{} rules. \ref{tab:global_rules_top} shows the strongest rules by lift. The top rule is \texttt{\nAPTopRule{}} with support \nAPTopRuleSupp{}, confidence \nAPTopRuleConf{}, and lift \nAPTopRuleLift{}. Many high-lift global rules are fixed expressions or tightly coupled method phrases, such as intelligence to artificial, truth to ground, and llms to llm.
+
+\begin{table}[!htbp]
+\centering
+\caption{Top global association rules ranked by lift.}
+\label{tab:global_rules_top}
+\input{tables/global_rules_top.tex}
+\end{table}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/GlobalRules.png}{Global rule counts by lift threshold and the top rules by lift. The counts show that all retained rules have lift above 1, and \nAPRulesLiftTwo{} rules exceed lift 2.}{fig:global_rules}
+
+The global rules are useful but limited. They confirm lexical coherence in the corpus, yet many are near-phrases rather than surprising discoveries. This is why the project also mines topic-specific rules.
+
+\section{Topic-specific rules}
+The topic-specific mining produced \nAPTopicRules{} rules across \nAPTopicsWithRule{} topics. \nAPTopicsWithoutRuleCount{} topics produced no rule: \nAPTopicsWithoutRule{}. The absence of rules does not mean the topics are meaningless; it means their frequent term combinations did not pass the rule thresholds under the chosen transaction construction.
+
+\ref{tab:topic_rules_best} lists the best rule per topic. The most enriched rule is \texttt{\nAPBestTopicRule{}} in topic \nAPBestTopicRuleTopic{} (enrichment \nAPBestTopicRuleEnrich{}, lift in topic \nAPBestTopicRuleLift{}, confidence \nAPBestTopicRuleConf{}). Other examples are interpretable: link to prediction in graph learning, box to attack in adversarial learning, and parallel to translation in speech/machine translation.
+
+\begin{table}[!htbp]
+\centering
+\caption{Best topic-specific association rule per topic, ranked by enrichment.}
+\label{tab:topic_rules_best}
+\input{tables/topic_rules_best.tex}
+\end{table}
+
+\safefigure[width=\textwidth,height=0.30\textheight,keepaspectratio]{figures/TopicRules.png}{Most enriched topic-specific rules. Enrichment compares lift inside a topic with lift in the whole corpus, highlighting rules that are characteristic of a topic.}{fig:topic_rules}
+
+\section{Interpretation}
+The rule mining results support two conclusions. First, the corpus contains stable lexical collocations, which is consistent with TF-IDF neighbourhoods being meaningful. Second, topic-specific rules are more informative than global rules because they attach a phrase pattern to a discovered research area. The limitation is that binary transaction construction loses TF-IDF weighting and that support thresholds can hide rare but interesting patterns. Still, the enriched topic rules are useful as compact explanations: a reader can see not only that a cluster exists, but also which term combinations make it linguistically distinctive.
+
+\takeaway{Association rules are most valuable as an explanation layer. Global rules mostly capture common AI phrases, while topic-specific enriched rules reveal vocabulary that distinguishes research themes.}

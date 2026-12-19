@@ -1,0 +1,12 @@
+\chapter{Conclusion and future work}
+\label{ch:conclusion}
+
+\section{Conclusion}
+Mapline mapped \nMetaAbstracts{} AI abstracts into a TF-IDF space, discovered \nMetaClusters{} K-means topics, predicted official categories with k-NN, and mined association rules. The main findings are clear. First, lexical similarity is strong enough to recover coherent topic regions: purity is \nKMPurityPrimaryPct{}\% against a random baseline of \nKMRandomPurityEightPct{}\%. Second, the same signal supports supervised prediction: k-NN reaches \nKNNAccStrictPct{}\% strict accuracy and \nKNNAccLenientPct{}\% lenient accuracy, far above the majority baseline. Third, the hardest cases are exactly the categories that humans also debate, especially cs.AI, cs.LG, and stat.ML.
+
+The project therefore answers the research question positively but cautiously. Text-only unsupervised and supervised methods can recover and explain a useful landscape of AI research, but they do not produce a perfect one-to-one match with official categories.
+
+\section{Future work}
+Future work should address the main limitations. Contextual embeddings could test whether semantic representations reduce the overlap seen in TF-IDF space. A multi-label classifier would better match the true arXiv annotation process. Soft clustering or topic models could represent papers that belong to several themes. Finally, a temporal model over the full unbalanced corpus would measure real publication growth, not only composition within a balanced sample.
+
+\takeaway{Mapline provides a solid lexical baseline: interpretable, measurable, and reproducible. Its next step is to add semantic and multi-label methods without losing that interpretability.}

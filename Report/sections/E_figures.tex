@@ -1,0 +1,62 @@
+\chapter{Figure inventory}
+
+This appendix lists the notebook figures requested by the report prompt and their source notebook or step. Figures that were not present in the workspace are still referenced through the safe figure macro and are listed in the compile warning log and in the final message.
+\small
+\begin{longtable}{@{}p{4.2cm}p{2.3cm}p{8.2cm}@{}}
+\toprule
+File & Source & Purpose \\
+\midrule
+\endfirsthead
+\toprule
+File & Source & Purpose \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+pipeline.png & Pre-Processing & Diagram of the full pipeline. \\
+CategoryDistribution.png & Pre-Processing & Abstracts per primary category. \\
+YearDistribution.png & Pre-Processing & Abstracts per year. \\
+MatrixStats.png & Pre-Processing & TF-IDF matrix statistics. \\
+TopTermsOverall.png & Pre-Processing & Most important terms overall. \\
+TopTermsByCategory.png & Pre-Processing & Most important terms per category. \\
+DistanceAgreement.png & KMeans 1.2 & Agreement between cosine and Jaccard distance rankings. \\
+DistanceHistograms.png & KMeans 1.3 & Distribution of pairwise distances. \\
+DistanceNeighbours.png & KMeans 1.3 & Neighbour agreement across metrics by rank. \\
+KSelection.png & KMeans 2.1 & Cluster selection diagnostics (generated view). \\
+KStability.png & KMeans 2.2 & K-means stability across random seeds. \\
+KCandidateTerms.png & KMeans 2.2 & Top terms for candidate values of $k$. \\
+ClusterSizes.png & KMeans 3.3 & Abstracts per topic. \\
+TopicTerms.png & KMeans 3.4 & Characteristic terms of each topic. \\
+ClusterSilhouette.png & KMeans 3.5 & Cohesion and silhouette diagnostics. \\
+TopicSimilarity.png & KMeans 3.6 & Similarity between topics. \\
+TopicEvolution.png & KMeans 3.7 & Topic shares per year. \\
+TopicComposition.png & KMeans 4.1 & Official categories inside each topic. \\
+PurityLabels.png & KMeans 4.2 & Purity under two label definitions (optional supplementary figure). \\
+TopicMap.png & KMeans 6.2 & t-SNE topic map. \\
+TopicMapContext.png & KMeans 6.3 & Map coloured by category, year, generic cluster. \\
+KNNValidation.png & kNN 2.1 & Validation neighbour/category agreement. \\
+KNNKSweep.png & kNN 2.3 & Validation score by $k$ and weighted vote gain. \\
+KNNMetrics.png & kNN 4.1 & Cosine against Jaccard on validation. \\
+KNNMetricGap.png & kNN 4.2 & Difference between cosine and Jaccard. \\
+KNNTestScores.png & kNN 3.2 & Test scores and baselines. \\
+KNNCategoryScores.png & kNN 3.3 & Precision and recall per category. \\
+KNNConfusions.png & kNN 5.1 & Most frequent confusions. \\
+KNNLabelDefinitions.png & kNN 5.2 & Accuracy under strict, lenient, coarse labels. \\
+KNNRecall.png & kNN 5.2 & Strict and lenient recall per category. \\
+KNNConfidence.png & kNN 5.3 & Confidence and accuracy by quartile. \\
+KNNConstantBaseline.png & kNN 5.5 & Constant-answer baselines. \\
+AprioriTransactions.png & Apriori 1.3 & Transaction size and item frequency. \\
+AprioriSupport.png & Apriori 2.1 & Support sweep diagnostics. \\
+AprioriVsFPGrowth.png & Apriori 2.3 & Apriori versus FP-Growth comparison (source artifact figure). \\
+FPGrowthLowSupport.png & Apriori 2.4 & FP-Growth at lower supports (source artifact figure). \\
+GlobalRules.png & Apriori 3.1 & Global rule summary. \\
+TopicRules.png & Apriori 4.1 & Topic-specific rule summary. \\
+EvalTopicQuality.png & Evaluation 1.1 & Topic quality summary. \\
+EvalPurity.png & Evaluation 2.1 & Purity against random baseline (optional supplementary figure). \\
+EvalAgreement.png & Evaluation 2.2 & External agreement summary. \\
+KNNConfusionMatrix.png & Evaluation 3.1 & Confusion matrix and related diagnostics. \\
+EvalRules.png & Evaluation 3.2 & Topic-specific rules per topic. \\
+EvalBestRules.png & Evaluation 3.2 & Best rule per topic. \\
+SuccessVerdicts.png & Evaluation 4.1 & Success criteria verdicts. \\
+\end{longtable}
+\normalsize

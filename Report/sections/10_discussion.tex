@@ -1,0 +1,29 @@
+\chapter{Discussion}
+\label{ch:discussion}
+
+This chapter interprets the results, states limitations, and clarifies what can and cannot be concluded.
+
+\section{Strengths}
+The main strength of Mapline is consistency across methods. The same TF-IDF representation supports clustering, supervised validation, and association rules. This makes the results comparable. The topic model is interpretable because each cluster is described by top terms, size, purity, and temporal behaviour. The evaluation is also explicit: the project does not rely on one score but on internal, external, predictive, and descriptive evidence.
+
+A second strength is that the project handles ambiguity transparently. The k-NN evaluation reports strict, lenient, and coarse accuracy rather than hiding cross-listed papers behind one number. The clustering evaluation reports both purity and ARI, showing both agreement and granularity mismatch.
+
+\section{Limitations and threats to validity}
+Several limitations affect interpretation.
+
+\begin{enumerate}
+  \item \textbf{Author-assigned labels.} arXiv categories are provided by authors and can be inconsistent. A wrong or broad label limits external validation.
+  \item \textbf{Multi-label reality, single-label evaluation.} The primary category is only one label per paper. The lenient metric partly addresses this, but the underlying task remains simplified.
+  \item \textbf{Lexical representation.} TF-IDF captures term overlap, not full semantic meaning. Paraphrases and emerging jargon can be missed.
+  \item \textbf{K-means assumptions.} K-means imposes convex clusters and a single assignment per abstract. Overlapping research areas may not fit this assumption.
+  \item \textbf{High-dimensional silhouette.} In sparse high-dimensional spaces, silhouette values can be low even when clusters are useful. The low overall silhouette should be interpreted with the external metrics, not alone.
+  \item \textbf{Generous lenient metric.} Lenient accuracy counts any listed category as correct, which can overestimate practical single-label performance.
+  \item \textbf{Sample design.} The working sample is balanced by year (\nAbstractsPerYear{} abstracts per year), which is good for temporal comparison but does not represent the true yearly volume of arXiv submissions.
+  \item \textbf{Topic naming.} Topic names were assigned from top terms and inspected outputs. Names are useful summaries but are still human interpretations.
+  \item \textbf{Transaction binarisation.} Association rules use binary term presence and support thresholds, which can suppress rare but meaningful patterns.
+\end{enumerate}
+
+\section{What a reader should conclude}
+A reader should conclude that abstract text contains enough lexical signal to recover meaningful AI research structure. A reader should not conclude that the official taxonomy is wrong, nor that K-means has discovered the true number of topics. The results support a map, not a ground truth.
+
+\takeaway{The project is credible because its limitations point in the same direction as its results: AI research topics are real, but their textual boundaries are overlapping.}

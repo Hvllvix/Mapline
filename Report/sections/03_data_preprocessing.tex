@@ -1,0 +1,104 @@
+\chapter{Data and preprocessing}
+\label{ch:data}
+
+This chapter describes the corpus, the cleaning decisions, and the TF-IDF representation used by all models.
+
+\section{Corpus}
+The source is the arXiv metadata snapshot stored locally as \texttt{Data/Raw/arxiv.json}. The raw records contain titles, abstracts, categories, authors, and update dates. Mapline keeps only fields needed for text mining: title, abstract, categories, and update date. The target categories are cs.AI, cs.LG, cs.CL, cs.CV, cs.NE, cs.RO, cs.IR, and stat.ML. The time window is \nYearMin{} to \nYearMax{}.
+
+\ref{tab:category_counts} shows the category distribution in the working corpus. The corpus is imbalanced: cs.CV, cs.AI, and cs.LG dominate, while cs.NE and stat.ML are much smaller. This matters for evaluation because a trivial classifier can obtain non-trivial accuracy by favouring frequent categories.
+
+\begin{table}[!htbp]
+\centering
+\caption{Abstracts per primary category in the working corpus. The distribution is imbalanced, so accuracy alone is insufficient for evaluation.}
+\label{tab:category_counts}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Primary category & Abstracts & Share (\%) \\
+\midrule
+cs.CV & \nCatcsCV & 28.3 \\
+cs.AI & \nCatcsAI & 24.5 \\
+cs.LG & \nCatcsLG & 24.0 \\
+cs.CL & \nCatcsCL & 12.2 \\
+cs.RO & \nCatcsRO & 4.8 \\
+cs.IR & \nCatcsIR & 2.5 \\
+stat.ML & \nCatstatML & 2.4 \\
+cs.NE & \nCatcsNE & 1.3 \\
+\midrule
+Total & \nMetaAbstracts & 100.0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The yearly distribution is intentionally balanced in the working sample: each year from \nYearMin{} to \nYearMax{} contributes \nAbstractsPerYear{} abstracts. This design prevents recent years from dominating all trend analyses. It is a sampling choice, not a claim about the real publication volume.
+
+\safefigure{figures/CategoryDistribution.png}{Distribution of abstracts by primary category in the corpus used for modelling. Computer vision, artificial intelligence, and machine learning are the largest groups, while neural and evolutionary computing, information retrieval, and statistics for machine learning are much smaller. The imbalance motivates macro-F1 and baseline comparisons in later chapters.}{fig:category_distribution}
+
+\safefigure{figures/YearDistribution.png}{Distribution of abstracts by year in the working sample. The sample is balanced at \nAbstractsPerYear{} abstracts per year from \nYearMin{} to \nYearMax{}, which makes temporal comparisons interpretable because each year has the same weight in the sample.}{fig:year_distribution}
+
+\section{Cleaning and normalisation}
+The preprocessing notebook applies deterministic text cleaning before vectorisation. Records outside the target categories and years are removed. Duplicate abstracts are removed. Empty abstracts are removed; the saved metadata records \nMetaEmptyRemoved{} empty abstract removed. Text is lowercased, punctuation and non-letter noise are normalised, and tokens are lemmatised. The cleaned text is stored in \path{Data/Processed/CleanWorking.csv} and \path{Data/Processed/CleanDevelopment.csv}.
+
+These choices favour lexical consistency. Lowercasing and lemmatisation reduce superficial variation such as plural forms. Duplicate removal avoids giving the same paper extra weight in clustering and nearest-neighbour retrieval. The trade-off is that some meaningful surface distinctions can be weakened, for example acronyms and inflected forms, but for topic-level mining the gain in consistency is more important.
+
+\section{TF-IDF vectorisation}
+The TF-IDF vectorizer is fit on the cleaned corpus and produces sparse matrices saved as \path{Data/Processed/WorkingMatrix.npz} and \path{Data/Processed/DevelopmentMatrix.npz}. The final vocabulary contains \nMetaVocabTerms{} terms. The working matrix has \nMetaAbstracts{} rows, one per abstract. The saved vectorizer is reused by all downstream notebooks, which keeps the representation consistent.
+
+The representation is intentionally lexical. It does not use contextual embeddings. This is a limitation for semantic nuance, but it has three advantages for this project: the vectors are cheap to compute, the features are interpretable, and cluster centres can be explained through top-weighted terms.
+
+
+\noindent\textit{Interpretation.} The matrix diagnostics and global top terms together show the main preprocessing tension: TF-IDF gives a transparent representation, but its most frequent global terms are generic. The project therefore relies on local structure (nearest neighbours and cluster centres) rather than corpus-wide term frequency alone.
+
+\safefigure[width=\textwidth,height=0.32\textheight,keepaspectratio]{figures/MatrixStats.png}{TF-IDF matrix statistics. The matrix is large but sparse, which is typical for short-text corpora and justifies sparse storage.}{fig:matrix_stats}
+
+\safefigure[width=\textwidth,height=0.32\textheight,keepaspectratio]{figures/TopTermsOverall.png}{Top corpus terms. Generic terms such as model, learning, and data dominate, so category and topic views are needed for interpretation.}{fig:top_terms_overall}
+
+\begin{table}[!htbp]
+\centering
+\caption{Representative top TF-IDF terms by category (selected from the saved term map). The terms show early lexical separation before any clustering or classification model is trained.}
+\label{tab:top_terms_by_category}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Category & Representative top terms \\
+\midrule
+cs.CV & image, object, visual, segmentation, video, scene, 3d, feature, detection, motion \\
+cs.AI & agent, reasoning, human, knowledge, planning, decision, system, model, learning, language \\
+cs.LG & learning, training, model, data, graph, neural, optimization, gradient, representation, feature \\
+cs.CL & language, text, model, llm, task, token, translation, sentence, linguistic, prompt \\
+cs.RO & robot, control, policy, task, environment, motion, planning, manipulation, navigation, learning \\
+cs.IR & recommendation, user, item, retrieval, query, document, search, ranking, preference, information \\
+stat.ML & model, data, distribution, estimation, inference, bayesian, variable, sample, regression, algorithm \\
+cs.NE & network, neural, neuron, spike, deep, layer, architecture, training, weight, learning \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{table}
+
+\noindent\textit{Interpretation.} The category profiles already explain why later models can recover useful structure: vision and language have distinctive vocabularies, robotics is action-oriented, and the three learning-oriented categories (cs.AI, cs.LG, stat.ML) share many method words. This overlap foreshadows the main confusion sources observed in k-NN.
+
+\section{Samples and artifacts}
+The project uses two samples. The development sample supports fast iteration; the working sample is used for the final reported models and contains \nMetaAbstracts{} abstracts. The notebooks save reusable artifacts in \texttt{Data/Processed}, \texttt{Data/Maps}, and \texttt{Models} so that expensive computations are not repeated.
+
+\begin{table}[!htbp]
+\centering
+\caption{Main preprocessing artifacts and their role in the pipeline.}
+\label{tab:artifacts}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Artifact & Role \\
+\midrule
+\path{Data/Processed/CleanWorking.csv} & Cleaned working sample used by final models. \\
+\path{Data/Processed/WorkingMatrix.npz} & Sparse TF-IDF matrix for the working sample. \\
+\path{Data/Processed/Vectorizer.joblib} & Fitted TF-IDF vectorizer reused across notebooks. \\
+\path{Data/Maps/Stats.json} & Filtering and sampling statistics from preprocessing. \\
+\path{Data/Maps/TopTerms.json} & Top terms overall and by category for exploratory analysis. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Implications of class imbalance}
+The largest category, cs.CV, represents \nKMLargestCatShare{}\% of the working corpus. Therefore a classifier that always predicts cs.CV would already achieve a non-trivial strict accuracy. This is why the k-NN evaluation includes random and majority baselines, macro-F1, per-category recall, and confusion matrices. For clustering, imbalance means large categories can influence many centroids, while small categories such as cs.NE may appear as fragments rather than dominant clusters.
+
+\takeaway{The preprocessing pipeline produces a reproducible lexical representation: balanced by year, imbalanced by category, sparse, large, and interpretable. These properties shape every later modelling decision.}

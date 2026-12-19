@@ -1,0 +1,52 @@
+\chapter{Repository structure}
+
+This appendix records the repository structure used by the project. The tree below is derived from the project workspace and summarises the purpose of the main folders.
+
+\begin{lstlisting}[basicstyle=\ttfamily\small, frame=single, breaklines=true, columns=fullflexible]
+Mapline/
+  Dashboard/
+    app.py                  Optional Streamlit entry point
+    Pages/                  Dashboard pages
+  Data/
+    Maps/                   Configuration and vocabulary maps
+    Processed/              Cleaned samples and TF-IDF matrices
+    Raw/                    Raw arXiv metadata (arxiv.json)
+    Zipped/                 Compressed data archive
+  Models/
+    Apriori/                Cached Apriori/FP-Growth artifacts
+      Artifacts/            Exported CSV rule/label tables
+    KMeans/                 Cached K-means artifacts
+      Artifacts/            Exported topic table, labels, selection
+    KNN/                    Cached k-NN artifacts
+      Artifacts/            Predictions, report, scores
+    Zipped/                 Compressed model archive
+  Notebooks/
+    Themes/                 Matplotlib and notebook CSS themes
+    Pre-Processing.ipynb    Cleaning, sampling, TF-IDF
+    Modeling-KMeans.ipynb   Distances, K selection, topics, map
+    Modeling-kNN.ipynb      Category validation with k-NN
+    Modeling-Apriori.ipynb  Frequent itemsets and association rules
+    Evaluation.ipynb        Consolidated evaluation
+  Plan/                     Project plan documents
+  Report/
+    figures/                Figures used by the LaTeX report
+    sections/               LaTeX chapter files
+    tables/                 Generated LaTeX tables
+    build_assets.py         Script that generates macros, tables, figures
+    EvaluationResults.json  Saved evaluation metrics
+    MaplineReport.tex       Main LaTeX report
+  Scripts/                  Utility scripts (download, style, tree, zip)
+  Skills/                   Project conventions
+  README.md                 Project overview
+  requirements.txt          Python dependencies
+\end{lstlisting}
+
+\section*{Notebook run order}
+The notebooks are intended to be run in this order:
+\begin{enumerate}
+  \item \texttt{Notebooks/Pre-Processing.ipynb}: load raw metadata, filter categories and years, clean text, build samples, fit TF-IDF.
+  \item \texttt{Notebooks/Modeling-KMeans.ipynb}: compare distances, select $k$, fit K-means, name topics, evaluate clusters.
+  \item \texttt{Notebooks/Modeling-kNN.ipynb}: split data, validate $k$, evaluate cosine k-NN on the test set.
+  \item \texttt{Notebooks/Modeling-Apriori.ipynb}: build transactions, compare Apriori and FP-Growth, mine global and topic rules.
+  \item \texttt{Notebooks/Evaluation.ipynb}: load saved outputs, compute final metrics, write \texttt{EvaluationResults.json}.
+\end{enumerate}
