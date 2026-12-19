@@ -230,8 +230,8 @@ Data/Zipped
 # Report
 Report/*
 !Report/EvaluationResults.json
-!Report/*.tex
-!Report/*.pdf
+!Report/MaplinReport.pdf
+!Report/MaplinReport.tex
 
 # Model Artifacts
 Models/KNN
